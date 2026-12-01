@@ -105,23 +105,3 @@ ${endLine(ctx, `Thank you for choosing ${ctx.settings.catering_name}`)}`;
   };
 }
 
-// Kitchen / event menu from the calendar: no prices.
-export function eventMenuDoc(b: Invoice['booking'], q: Quotation | undefined, ctx: DocContext = docContext()): Doc {
-  const multi = !!q?.is_multi_day && (q.event_days?.length ?? 0) > 0;
-  const span = b?.end_date && b.end_date !== b.event_date ? `${day(b.event_date)} – ${day(b.end_date)}` : day(b?.event_date);
-  const body = `${header(ctx, 'Event menu', b?.event_type || 'Event', span)}
-<div class="wrap">
-  <div class="intro">
-    <div class="fact"><span class="lbl">Customer</span><span class="big">${esc(b?.customer?.name || '—')}</span>${b?.customer?.phone ? `<span class="muted num">+91 ${esc(b.customer.phone)}</span>` : ''}</div>
-    ${facts([['Date & time', [span, timeText(b?.event_time)].filter(Boolean).join(' · ')], ['Venue', b?.venue], ['Guests', b?.guest_count || ''], ['Food', q?.food_type]])}
-  </div>
-  <section>${sectionHead('Menu', q?.quotation_number ?? '')}${multi ? mealSchedule(q!.event_days, { amounts: false, itemPrices: false, mode: 'served' })
-    : q?.items?.length ? courseGrid(q.items, false, 'served') : '<span class="muted">No menu linked to this event yet.</span>'}</section>
-  ${q?.notes ? `<section>${sectionHead('Notes')}<div style="white-space:pre-line">${esc(q.notes)}</div></section>` : ''}
-</div>`;
-  return {
-    html: page(`Event menu ${b?.event_type ?? ''}`, ctx.settings.accent, body),
-    fileName: docFileName(b?.customer?.name, `Menu_${b?.event_date ?? ''}`),
-    footer: footerText('Event menu', b?.customer?.name, span),
-  };
-}

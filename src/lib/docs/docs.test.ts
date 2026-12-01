@@ -1,6 +1,7 @@
 import { quotationDoc, dueText } from './quotationDoc';
 import { priceLines } from '../quoteSummary';
-import { invoiceDoc, eventMenuDoc } from './invoiceDoc';
+import { invoiceDoc } from './invoiceDoc';
+import { eventMenuDoc, kitchenSize } from './kitchenMenuDoc';
 import { posBillHtml } from '../thermalSlips';
 import { coursesOf, daysOf, courseGrid } from './menu';
 import { mergeDocSettings, scheduleAmounts, DEFAULT_DOC_SETTINGS } from './settings';
@@ -119,6 +120,13 @@ describe('invoice and event menu', () => {
   });
   it('event menu has no prices', () => {
     expect(eventMenuDoc(booking as any, quote({}), ctx).html).not.toContain('₹90');
+  });
+  it('kitchen menu prints each meal on its own page, sized by dish count', () => {
+    const days = [{ day_number: 1, date: '2026-12-19', meals: [meal('lunch', 80, 0, 0), meal('dinner', 120, 0, 0)], day_subtotal: 0 }];
+    const html = eventMenuDoc(booking as any, quote({ is_multi_day: true, event_days: days, notes: 'Jain table' }), ctx).html;
+    expect(html.match(/<table class="kp/g)).toHaveLength(2);
+    expect(html.match(/Jain table/g)).toHaveLength(1);
+    expect([8, 9, 16, 17, 26, 27].map(kitchenSize)).toEqual([26, 21, 21, 19, 19, 15]);
   });
   it('80 mm bill shows the footer line', () => {
     const r = orderReceipt({ id: 'b', bill_no: 5, customer_name: 'Walk-in', phone: '', items: [], subtotal: 0, discount_amount: 0, discount_type: 'amount', total_amount: 0, is_paid: true, payment_mode: 'cash', year: 2026, created_at: '2026-10-31T10:00:00Z' } as any);

@@ -18,7 +18,7 @@ import { downloadDoc } from '../lib/docs/output';
 import { siblingsOf } from '../lib/quoteOptions';
 import { dishCount } from '../lib/quoteChoices';
 import { quoteItems } from '../lib/quoteSummary';
-import { eventMenuDoc } from '../lib/docs/invoiceDoc';
+import { eventMenuDoc } from '../lib/docs/kitchenMenuDoc';
 import { bookingView, BookingView, boardStats, groupByMonth, sortForTab, dateRangeText, festivalDays, neverInvoiced, Tab, TABS } from '../lib/bookingBoard';
 import BookingFormModal from '../components/catering/BookingFormModal';
 import EventDetail from '../components/catering/EventDetail';

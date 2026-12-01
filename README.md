@@ -458,7 +458,10 @@ One look ("Navy & Leaf", from the logo) for everything that is printed or shared
   - one line per meal (multi-day), extra charges and transport as lines;
   - discounts broken down, taxable value, CGST/SGST or IGST, amount in words;
   - payments received, balance with a UPI QR, and the menu served as the last page.
-- **Event menu** (Calendar): the kitchen copy without prices.
+- **Kitchen menu** (Kitchen PDF on the event page, ⋯ menu, month view): no prices, **one meal per page** (`lib/docs/kitchenMenuDoc.ts`).
+  - Each page has a strip (event, customer, phone, date, venue, food, quote number) and a navy band with the meal, time, day and a big guest count.
+  - Type is sized by the meal's dish count: 26px in one column up to 8 dishes, 21px up to 16, 19px up to 26, 15px beyond. Side labels and course headings scale with it.
+  - A meal too long for one page continues on the next with the strip and band repeated; notes print once, under the last meal.
 - **Sweets:**
   - 80 mm bill (black only, big total, payment status);
   - A4 pre-booking slip with every payment and a tear-off counter stub (Packed / Given);
@@ -549,7 +552,7 @@ src/
   hooks/useConfirmBooking.ts, lib/quoteRevisions.ts, components/quotes/ReviseDialog   one-step confirm, revisions of accepted quotes
   components/quotes/PlateBlock, OneMealCard, PriceSection, PlanSections, SummaryAside   price a plate, the one-meal card, extras/GST, payment plan and PDF, the side summary
   lib/mealPrice.ts                  meal prices: one price for any pick, menu value, plate discount and when it prints
-  lib/docs/                         printed documents: theme, parts, menu blocks, quotation, invoice/event menu, sweets, settings, QR, output (PDF service → download/share, print fallback)
+  lib/docs/                         printed documents: theme, parts, menu blocks, quotation, invoice, kitchen menu, sweets, settings, QR, output (PDF service → download/share, print fallback)
   api/pdf.js                        PDF service (Vercel function, headless Chrome)
   components/DocSettingsCard.tsx    Data Center → Documents
   lib/credit/, components/credit/   Credit (pay later): accounts, oldest-first payments, checks, reminders, the Credit tab and dialogs
