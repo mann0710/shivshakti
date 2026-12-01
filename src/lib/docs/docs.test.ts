@@ -1,7 +1,7 @@
 import { quotationDoc, dueText } from './quotationDoc';
 import { priceLines } from '../quoteSummary';
 import { invoiceDoc } from './invoiceDoc';
-import { eventMenuDoc, kitchenSize } from './kitchenMenuDoc';
+import { eventMenuDoc, kitchenSize, ONE_COLUMN } from './kitchenMenuDoc';
 import { posBillHtml } from '../thermalSlips';
 import { coursesOf, daysOf, courseGrid } from './menu';
 import { mergeDocSettings, scheduleAmounts, DEFAULT_DOC_SETTINGS } from './settings';
@@ -126,6 +126,8 @@ describe('invoice and event menu', () => {
     const html = eventMenuDoc(booking as any, quote({ is_multi_day: true, event_days: days, notes: 'Jain table' }), ctx).html;
     expect(html.match(/<table class="kp/g)).toHaveLength(2);
     expect(html.match(/Jain table/g)).toHaveLength(1);
+    expect(html).toContain('class="kp one"');
+    expect(ONE_COLUMN).toBe(12);
     expect([8, 9, 16, 17, 26, 27].map(kitchenSize)).toEqual([26, 21, 21, 19, 19, 15]);
   });
   it('80 mm bill shows the footer line', () => {

@@ -13,6 +13,8 @@ const day = (d?: string) => (d ? formatDateIST(d, 'dd MMM yyyy') : '');
 // Dish text size (px) by menu length: short menus print largest, long ones still fit one page.
 const TIERS: [max: number, px: number][] = [[8, 26], [16, 21], [26, 19]];
 export const kitchenSize = (dishes: number) => TIERS.find(([max]) => dishes <= max)?.[1] ?? 15;
+// Up to this many dishes the menu reads down one column, filling the page.
+export const ONE_COLUMN = 12;
 
 interface KMeal { title: string; sub: string; guests: number; items: QuotationLineItem[]; hide: string }
 
@@ -72,7 +74,7 @@ export function eventMenuDoc(b: Invoice['booking'], q: Quotation | undefined, ct
     const menu = m.items.length ? courseGrid(m.items, false, 'served', m.hide) : '<span class="muted">Menu to be decided</span>';
     // A table so the strip and band repeat if one meal runs onto a second page.
     // --k widens the side-label column (sized for 11px labels) to the larger label text.
-    return `<table class="kp${count <= TIERS[0][0] ? ' one' : ''}" style="--fs:${fs}px;--k:${((fs * 0.72) / 11).toFixed(2)}"><thead><tr><th>${strip}${band}</th></tr></thead><tbody><tr><td>${menu}${i === meals.length - 1 ? notes : ''}</td></tr></tbody></table>`;
+    return `<table class="kp${count <= ONE_COLUMN ? ' one' : ''}" style="--fs:${fs}px;--k:${((fs * 0.72) / 11).toFixed(2)}"><thead><tr><th>${strip}${band}</th></tr></thead><tbody><tr><td>${menu}${i === meals.length - 1 ? notes : ''}</td></tr></tbody></table>`;
   });
   const body = `<div class="wrap">${pages.join('') || `${strip}<p class="muted">No menu linked to this event yet.</p>`}</div>`;
   return {

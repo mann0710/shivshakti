@@ -460,7 +460,7 @@ One look ("Navy & Leaf", from the logo) for everything that is printed or shared
   - payments received, balance with a UPI QR, and the menu served as the last page.
 - **Kitchen menu** (Kitchen PDF on the event page, ⋯ menu, month view): no prices, **one meal per page** (`lib/docs/kitchenMenuDoc.ts`).
   - Each page has a strip (event, customer, phone, date, venue, food, quote number) and a navy band with the meal, time, day and a big guest count.
-  - Type is sized by the meal's dish count: 26px in one column up to 8 dishes, 21px up to 16, 19px up to 26, 15px beyond. Side labels and course headings scale with it.
+  - Type is sized by the meal's dish count: 26px up to 8 dishes, 21px up to 16, 19px up to 26, 15px beyond; up to 12 dishes read down one column, more in two. Side labels and course headings scale with it.
   - A meal too long for one page continues on the next with the strip and band repeated; notes print once, under the last meal.
 - **Sweets:**
   - 80 mm bill (black only, big total, payment status);
