@@ -66,7 +66,7 @@ export function stageRows(v: BookingView, quotes: Quotation[]): StageRow[] {
   const inv = v.invoice;
   const sub: Record<string, string> = {
     inquiry: [v.b.created_at ? `Booked ${formatDateIST(v.b.created_at, 'd MMM')}` : '', at < 2 && adv > 0 ? `advance held ${inr(adv)}` : ''].filter(Boolean).join(' · '),
-    quoted: q ? `${q.quotation_number} ${q.status === 'draft' ? 'not sent yet' : q.status}${q.issue_date ? ` · ${formatDateIST(q.issue_date, 'd MMM')}` : ''}` : 'When a quotation is made',
+    quoted: q ? `${q.quotation_number} · ${q.status === 'draft' ? 'not sent yet' : q.status}${q.issue_date ? ` · ${formatDateIST(q.issue_date, 'd MMM')}` : ''}` : 'When a quotation is made',
     confirmed: at >= 2 ? (adv > 0 ? `Confirmed · ${inr(adv)} received` : 'Confirmed · no advance yet') : 'When you confirm the booking',
     done: at >= 3 ? `Event on ${formatDateIST(v.end, 'd MMM')}` : 'After the event',
     invoiced: inv ? `${inv.invoice_number}${inv.issue_date ? ` · ${formatDateIST(inv.issue_date, 'd MMM')}` : ''}` : '',

@@ -45,7 +45,7 @@ describe('event page facts', () => {
     expect(openPicks(kavitQ)).toEqual(['1 farsan']);
     expect(nextBanner(v, today)?.text).toBe('Next: Kavit picks 1 farsan, then you confirm the booking. The price is final after that.');
     expect(stageRows(v, [kavitQ]).map(r => [r.title, r.sub, r.mark])).toEqual([
-      ['Inquiry', 'Booked 28 Oct', 'done'], ['Quoted', 'QTN-0023 sent · 29 Oct', 'now'], ['Confirmed', 'When you confirm the booking', ''], ['Done', 'After the event', ''], ['Invoiced', '', ''], ['Paid', '', ''],
+      ['Inquiry', 'Booked 28 Oct', 'done'], ['Quoted', 'QTN-0023 · sent · 29 Oct', 'now'], ['Confirmed', 'When you confirm the booking', ''], ['Done', 'After the event', ''], ['Invoiced', '', ''], ['Paid', '', ''],
     ]);
   });
   it('sums the money before the invoice', () => {

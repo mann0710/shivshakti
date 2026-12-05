@@ -71,7 +71,7 @@ describe('quotation board', () => {
 describe('quote editor summary', () => {
   it('checks what is ready to send', () => {
     const c = readyChecks({ date: '2026-11-25', time: '11:00', guests: 140, multiDay: false, undated: 0, dishes: 11, courses: 4, picks: ['Farsan'], total: 28800, planPct: 100 });
-    expect(c.map(x => `${x.tone} ${x.text}`)).toEqual(['ok Date, time and 140 guests set', 'ok 11 dishes in 4 courses', 'warn 1 choice left for the customer (farsan)', 'ok Payment plan adds up to 100%']);
+    expect(c.map(x => `${x.tone} ${x.text}`)).toEqual(['ok Date, time and 140 guests set', 'ok 11 dishes · 4 courses', 'warn 1 choice left for the customer (farsan)', 'ok Payment plan adds up to 100%']);
     expect(readyChecks({ date: '', time: '', guests: 0, multiDay: false, undated: 0, dishes: 0, courses: 0, picks: [], total: 0, planPct: 90 }).map(x => x.tone)).toEqual(['bad', 'bad', 'bad', 'warn']);
   });
   it('splits the payment plan, as a range while the customer picks', () => {

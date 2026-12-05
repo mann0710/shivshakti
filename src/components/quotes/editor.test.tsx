@@ -63,7 +63,7 @@ describe('quote editor', () => {
     expect(screen.getByText('All changes saved')).toBeInTheDocument();
     expect(window.location.pathname).toBe('/quotations/k');
     ['Event', 'Menu', 'Price', 'Payment plan', 'On the PDF'].forEach(name => expect(screen.getByRole('region', { name })).toBeInTheDocument());
-    expect(screen.getByText('1 dish in 1 course')).toBeInTheDocument();
+    expect(screen.getByText('1 dish · 1 course')).toBeInTheDocument();
     await settle();
     expect(mockUpdate).not.toHaveBeenCalled();
 

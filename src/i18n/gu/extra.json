@@ -104,7 +104,7 @@
   "Not saved": "સચવાયું નથી",
   "Nothing here.": "અહીં કંઈ નથી.",
   "Saves when you leave a box. Empty shows the English name. Orange = filled automatically, not checked yet.": "બોક્સ છોડતાં સાચવાય છે. ખાલી હોય તો English નામ દેખાશે. નારંગી = આપોઆપ ભરેલું, હજી તપાસ્યું નથી.",
-  "Search English or ગુજરાતી": null,
+  "Search English or ગુજરાતી": "English અથવા ગુજરાતીમાં શોધો",
   "Search names": "નામ શોધો",
   "To check": "તપાસવાના",
   "Use built-in": "બિલ્ટ-ઇન વાપરો",
@@ -654,5 +654,10 @@
   "bookings were cancelled →": "બુકિંગ રદ થયા →",
   "{0} inquiries passed with no answer →": "{0} પૂછપરછની જવાબ વગર તારીખ વીતી ગઈ →",
   "1 inquiry passed with no answer →": "1 પૂછપરછની જવાબ વગર તારીખ વીતી ગઈ →",
-  "inquiries passed with no answer →": "પૂછપરછની જવાબ વગર તારીખ વીતી ગઈ →"
+  "inquiries passed with no answer →": "પૂછપરછની જવાબ વગર તારીખ વીતી ગઈ →",
+  "{0} advances": "{0} એડવાન્સ",
+  "{0} invoice": "{0} ઇન્વોઇસ",
+  "Due by tomorrow ({0})": "આવતીકાલ સુધીમાં આપવાના ({0})",
+  "No dates yet for {0}": "{0} માટે હજી તારીખ નથી",
+  "No dates yet for": "માટે હજી તારીખ નથી"
 }

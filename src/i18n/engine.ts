@@ -105,7 +105,8 @@ function byPatterns(text: string, depth: number, mode: 'all' | 'dot' | 'dotLoose
       if (t === null && p.out.includes(`{${k}}`) && SENTENCE.test(v)) swallowed = true;
       if (p.out.includes(`{${k}}`) && !keep(t ?? v)) loose = true;
       // A hole the Gujarati drops holds an ending and at most one grammar word ("s are"), never ", Collect" or a number.
-      if (!p.out.includes(`{${k}}`) && (/[\d₹,·]/.test(v) || v.trim().split(/\s+/).length > 2)) swallowed = true;
+      const words = v.trim().split(/\s+/);
+      if (!p.out.includes(`{${k}}`) && (/[\d₹,·]/.test(v) || words.length > 2 || (words.length === 2 && !/^(s|es|ies|y)$/.test(words[0])))) swallowed = true;
       vals[k] = t ?? v;
     });
     if (swallowed || (mode === 'dot' && loose)) continue;

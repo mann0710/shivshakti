@@ -26,7 +26,7 @@ const SweetsGroup: React.FC = () => {
           <span className="st-value">{packs.kg.map(s => formatSize(s, 'kg')).join(' · ')}</span>
           <LinkBtn onClick={() => setEditing(true)}>Edit</LinkBtn>
         </Row>
-        <Row label="Seasons and dates" note={undated.length ? `${undated.join(', ')} ${undated.length === 1 ? 'has' : 'have'} no dates yet` : 'Every season has its dates'} warn={undated.length > 0}>
+        <Row label="Seasons and dates" note={undated.length === 1 ? `${undated[0]} has no dates yet` : undated.length ? `No dates yet for ${undated.join(', ')}` : 'Every season has its dates'} warn={undated.length > 0}>
           <LinkBtn href="#seasonal_occasions" warn={undated.length > 0}>Open Occasions</LinkBtn>
         </Row>
         <Soon label="Print the bill after each sale" />

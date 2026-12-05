@@ -75,7 +75,7 @@ export function readyChecks(c: {
   else if (c.multiDay) out.push(c.undated ? { tone: 'bad', text: `${s(c.undated, 'day')} without a date` } : { tone: 'ok', text: 'Dates, meals and guests set' });
   else if (c.guests <= 0) out.push({ tone: 'bad', text: 'Guest count missing' });
   else out.push(c.time ? { tone: 'ok', text: `Date, time and ${c.guests} guests set` } : { tone: 'warn', text: `Date and ${c.guests} guests set · no time yet` });
-  out.push(c.dishes ? { tone: 'ok', text: `${s(c.dishes, 'dish', 'dishes')} in ${s(c.courses, 'course')}` } : { tone: 'bad', text: 'No dishes yet' });
+  out.push(c.dishes ? { tone: 'ok', text: `${s(c.dishes, 'dish', 'dishes')} · ${s(c.courses, 'course')}` } : { tone: 'bad', text: 'No dishes yet' });
   if (c.picks.length) out.push({ tone: 'warn', text: `${s(c.picks.length, 'choice')} left for the customer (${c.picks.join(', ').toLowerCase()})` });
   if (c.total <= 0) out.push({ tone: 'bad', text: 'No price yet' });
   if (c.planPct != null) out.push(c.planPct === 100 ? { tone: 'ok', text: 'Payment plan adds up to 100%' } : { tone: 'warn', text: `Payment plan adds up to ${c.planPct}% — change it in Settings` });

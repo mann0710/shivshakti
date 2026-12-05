@@ -175,7 +175,7 @@
  "No subcategory matches \"{0}\".": "\"{0}\" સાથે કોઈ પેટા કેટેગરી મેળ ખાતી નથી.",
  "Type to search, e.g. farsan or sweet": "શોધવા ટાઇપ કરો, દા.ત. ફરસાણ કે મીઠાઈ",
  "· Piece:": "· નંગ:",
- "{0} {1} no dates yet": "{0} {1} માટે હજી તારીખ નથી",
+ "{0} {1} no dates yet": null,
  "Box sizes": "બોક્સ સાઇઝ",
  "Counter and seasons.": "કાઉન્ટર અને સીઝન.",
  "Day close": "દિવસ બંધ",
