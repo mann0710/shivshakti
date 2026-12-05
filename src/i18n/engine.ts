@@ -23,7 +23,8 @@ let tokens = new Map<string, string>();
 let tokenRe: RegExp | null = null;
 let base: Dict = {};
 let extra: Dict = {};
-const cache = new Map<string, string | null>();
+// Answer and the depth it was worked out at; a deeper one may have left holes untranslated.
+const cache = new Map<string, { r: string | null; depth: number }>();
 
 // Literal letters outside the holes: "{0} · {1}" has none and is never a pattern.
 const letterCount = (key: string) => (key.replace(HOLE, '').match(/[A-Za-z]/g) || []).length;
@@ -102,7 +103,9 @@ function byPatterns(text: string, depth: number, dotOnly: boolean, noDot = false
       vals[k] = t ?? v;
     });
     if (swallowed) continue;
-    const out = p.out.replace(HOLE, (all, k) => vals[k] ?? all);
+    // An empty hole ("Day {0} {1}" with no meal) must not leave a double or edge space.
+    const filled = p.out.replace(HOLE, (all, k) => vals[k] ?? all);
+    const out = p.keys.some(k => !vals[k]) ? filled.replace(/ {2,}/g, ' ').trim() : filled;
     // "{0} sweet" catching "Pick" is a count pattern holding a word of its own: a later "Pick {0}" fits better.
     const first = m[1] ?? '';
     if (p.lead && p.letters <= 8 && /^[A-Za-z]+$/.test(first) && exact.has(first)) { weak ??= out; continue; }
@@ -141,8 +144,12 @@ function joined(v: string, depth: number): string | null {
 function names(v: string, depth: number): string | null {
   const list = v.split(/(\s(?:and|or)\s|,\s)/);
   if (list.length < 2) return null;
-  const out = list.map((s, i) => (i % 2 ? keepSpaces(s, find(s, depth + 1)) ?? s : keep(s) ? s : find(s, depth + 1) ?? (SENTENCE.test(s) ? null : s)));
-  return out.every(x => x !== null) ? out.join('') : null;
+  const items = list.map((s, i) => (i % 2 ? s : keep(s) ? s : find(s, depth + 1)));
+  if (items.some((t, i) => t === null && SENTENCE.test(list[i]))) return null;
+  // A joining word translates only between two known items, so "Shah and Sons" stays as typed.
+  const known = (i: number) => items[i] !== null && (items[i] !== list[i] || !LATIN.test(list[i]));
+  const out = list.map((s, i) => (i % 2 ? (known(i - 1) && known(i + 1) ? keepSpaces(s, find(s, depth + 1)) ?? s : s) : items[i] ?? s));
+  return out.some((s, i) => s !== list[i]) ? out.join('') : null;
 }
 
 // "Paid · Diwali only" and notes that start with "· " translate part by part, separators kept;
@@ -166,11 +173,11 @@ function byDots(text: string, depth: number) {
 function find(text: string, depth = 0): string | null {
   if (!text || !LATIN.test(text) || onlyKeptLatin(text)) return null;
   const n = norm(text);
-  if (cache.has(n)) return cache.get(n)!;
+  const hit = cache.get(n);
+  if (hit && hit.depth <= depth) return hit.r;
   const r = lookup(n, depth);
   if (cache.size > 20000) cache.clear();
-  // Deep lookups stop translating holes, so only full-depth answers are kept.
-  if (depth < 2) cache.set(n, r);
+  cache.set(n, { r, depth });
   return r;
 }
 
