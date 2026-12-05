@@ -24,21 +24,41 @@ const loadLibs = async () => {
   return { chromium: chromium.default ?? chromium, puppeteer: puppeteer.default ?? puppeteer };
 };
 
+const GU_FONT = 'https://cdn.jsdelivr.net/gh/notofonts/notofonts.github.io/fonts/NotoSansGujarati/hinted/ttf/NotoSansGujarati-Regular.ttf';
+// Chrome's footer only sees installed fonts: put Noto Sans Gujarati in the bundled fonts folder (/tmp/fonts).
+async function installGujarati() {
+  const { join } = require('path');
+  const fs = require('fs');
+  const file = join(require('os').tmpdir(), 'fonts', 'NotoSansGujarati-Regular.ttf');
+  if (fs.existsSync(file)) return;
+  try {
+    const r = await fetch(GU_FONT);
+    if (r.ok) fs.writeFileSync(file, Buffer.from(await r.arrayBuffer()));
+  } catch (e) {
+    console.error('Gujarati font not installed', e);
+  }
+}
+
 let launching = null;
 // One browser per warm instance; CHROME_PATH runs a local Chrome for testing.
 function browser() {
   launching ??= (async () => {
     const { chromium, puppeteer } = await loadLibs();
     const local = process.env.CHROME_PATH;
-    return puppeteer.launch(local
-      ? { executablePath: local, headless: true }
-      : { args: chromium.args, executablePath: await chromium.executablePath(), headless: true });
+    if (local) return puppeteer.launch({ executablePath: local, headless: true });
+    const executablePath = await chromium.executablePath();
+    await installGujarati();
+    return puppeteer.launch({ args: chromium.args, executablePath, headless: true });
   })().catch(e => { launching = null; throw e; });
   return launching;
 }
 
-const footerTemplate = text => `<div style="font-family:Arial,sans-serif;font-size:8px;color:#5C5C6B;width:100%;padding:0 13mm;display:flex;justify-content:space-between">
-<span>${esc(text)}</span><span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span></div>`;
+// A Gujarati footer says "પાનું 1 / 2".
+const footerTemplate = text => {
+  const gu = /[઀-૿]/.test(text);
+  return `<div style="font-family:Arial,'Noto Sans Gujarati',sans-serif;font-size:8px;color:#5C5C6B;width:100%;padding:0 13mm;display:flex;justify-content:space-between">
+<span>${esc(text)}</span><span>${gu ? 'પાનું' : 'Page'} <span class="pageNumber"></span> ${gu ? '/' : 'of'} <span class="totalPages"></span></span></div>`;
+};
 
 // Slips (data-pdf-width="80mm") get one page as wide as the paper roll and as tall as the slip.
 async function fitSlip(page) {
