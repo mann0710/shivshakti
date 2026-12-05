@@ -6,7 +6,7 @@ import { ensureLogo } from './context';
 import type { Doc } from './quotationDoc';
 import { localizeHtml } from '../../i18n/html';
 import { getDocLang, setDocLang } from '../../i18n/lang';
-import { askDocLang } from '../../components/i18n/PdfLangAsk';
+import { askDocLang, DocAction } from '../../components/i18n/PdfLangAsk';
 import { ensureGu } from '../../i18n';
 
 export type ShareResult = 'shared' | 'whatsapp' | 'cancelled';
@@ -36,7 +36,7 @@ const save = (blob: Blob, name: string) => {
 };
 
 // Builds after the logo is embedded, so the PDF service needs no network for it; text in this device's PDF language.
-async function build(make: () => Doc): Promise<Doc> {
+export async function buildDoc(make: () => Doc): Promise<Doc> {
   await ensureLogo();
   // Gujarati failed to load (offline): the English document still goes out. Loaded first so the footer is made in Gujarati.
   const gu = getDocLang() === 'gu' && await ensureGu().then(() => true, () => false);
@@ -48,28 +48,34 @@ async function build(make: () => Doc): Promise<Doc> {
 const preparing = () => (getDocLang() === 'gu' ? 'Preparing PDF in ગુજરાતી…' : 'Preparing PDF…');
 
 // Asks the language first, unless a "PDF in" switch already sits beside the button ({ ask: false }); the pick becomes the default.
+async function pickLang(action: DocAction, ask: boolean): Promise<boolean> {
+  if (!ask) return true;
+  const lang = await askDocLang(action);
+  if (lang) setDocLang(lang);
+  return lang !== null;
+}
+
 export async function downloadDoc(make: () => Doc, { ask = true } = {}): Promise<void> {
-  if (ask) {
-    const lang = await askDocLang();
-    if (!lang) return;
-    setDocLang(lang);
-  }
+  if (!(await pickLang('download', ask))) return;
   const id = toast.loading(preparing());
-  const doc = await build(make);
+  const doc = await buildDoc(make);
   const blob = await pdfBlob(doc);
   if (blob) { save(blob, doc.fileName); toast.success('PDF downloaded', { id }); return; }
   toast('Opening print — choose "Save as PDF"', { id, icon: '🖨' });
   printHtml(doc.html);
 }
 
-export const printDoc = async (make: () => Doc) => printHtml((await build(make)).html);
+export async function printDoc(make: () => Doc, { ask = true } = {}): Promise<void> {
+  if (await pickLang('print', ask)) printHtml((await buildDoc(make)).html);
+}
 
 type Nav = Navigator & { canShare?: (d: ShareData) => boolean };
 
 // Share sheet on phones (straight into WhatsApp), download + WhatsApp chat on desktops.
-export async function shareDoc(make: () => Doc, text: string, phone?: string | null): Promise<ShareResult> {
+export async function shareDoc(make: () => Doc, text: string, phone?: string | null, { ask = true } = {}): Promise<ShareResult> {
+  if (!(await pickLang('share', ask))) return 'cancelled';
   const id = toast.loading(preparing());
-  const doc = await build(make);
+  const doc = await buildDoc(make);
   const blob = await pdfBlob(doc);
   toast.dismiss(id);
   if (!blob) {

@@ -1,8 +1,7 @@
 import toast from 'react-hot-toast';
 import { Quotation } from '../hooks/useQuotations';
 import { quotationDoc, Doc } from './docs/quotationDoc';
-import { shareDoc, pdfBlob, ShareResult } from './docs/output';
-import { ensureLogo } from './docs/context';
+import { shareDoc, pdfBlob, buildDoc, ShareResult } from './docs/output';
 import { formatDateIST } from './ist';
 import { SHOP } from './shop';
 import { optionTitle, totalText, quoteDays, quoteGuests } from './quoteOptions';
@@ -53,8 +52,7 @@ export const quotePdf = (q: Quotation, withPrices = true, options?: Quotation[])
 
 // Phones: the share sheet with the PDF attached; null when the phone can't share files.
 async function shareSheet(make: () => Doc, text: string): Promise<ShareResult | null> {
-  await ensureLogo();
-  const doc = make();
+  const doc = await buildDoc(make);
   const blob = await pdfBlob(doc);
   const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
   const file = blob && new File([blob], doc.fileName, { type: 'application/pdf' });
@@ -68,7 +66,7 @@ export async function shareQuotation(q: Quotation, withPrices = true, options?: 
   const message = text ?? quotationMessage(q, options);
   try {
     const sheet = phone ? await shareSheet(make, message) : null;
-    const res = sheet ?? await shareDoc(make, message, q.customer?.phone);
+    const res = sheet ?? await shareDoc(make, message, q.customer?.phone, { ask: false });
     if (res === 'shared') toast.success('Quotation shared');
     else if (res === 'cancelled') toast('Share cancelled');
     return res;

@@ -22,3 +22,15 @@ it('gives back null when closed without picking', async () => {
   fireEvent.keyDown(document, { key: 'Escape' });
   expect(await picked!).toBeNull();
 });
+
+it('names print and share in the question', async () => {
+  let picked: Promise<string | null>;
+  act(() => { picked = askDocLang('print'); });
+  expect(await screen.findByText('Which language should the print be in?')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: /ગુજરાતી/ }));
+  expect(await picked!).toBe('gu');
+  act(() => { picked = askDocLang('share'); });
+  expect(await screen.findByRole('dialog', { name: 'Share PDF' })).toBeInTheDocument();
+  fireEvent.keyDown(document, { key: 'Escape' });
+  expect(await picked!).toBeNull();
+});

@@ -28,7 +28,7 @@ const SaleDone: React.FC<Props> = ({ receipt, invoice, change, next, onNext }) =
       <div style={{ display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap', marginTop: 6 }}>
         <button type="button" className="ui-btn" onClick={() => printReceipt(receipt)}>{receipt.booking ? 'Print slip' : 'Print receipt'}</button>
         <button type="button" className="ui-btn" onClick={() => downloadDoc(() => receiptDoc(receipt), { ask: false })}>{receipt.booking ? 'Slip PDF' : 'Receipt PDF'}</button>
-        <button type="button" className="ui-btn" onClick={() => printDoc(invoice)}>Print invoice</button>
+        <button type="button" className="ui-btn" onClick={() => printDoc(invoice, { ask: false })}>Print invoice</button>
         <button type="button" className="ui-btn" onClick={() => downloadDoc(invoice, { ask: false })}>Invoice PDF</button>
         {receipt.phone && <button type="button" className="ui-btn" onClick={() => shareReceipt(receipt)}>WhatsApp</button>}
       </div>
