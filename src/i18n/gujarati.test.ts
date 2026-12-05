@@ -57,7 +57,7 @@ describe('engine', () => {
   it('reads joined fragments, lists, "·" parts and labels with amounts', () => {
     const cases = ['Locks QTN-1 at ₹100, marks the booking Confirmed and records ₹50, then shows the receipt to send.',
       'Handed over to Ramesh · ₹200 stays due', 'Sales · Diwali only', 'Pick sweet', 'Use one price on lunch and dinner',
-      'Counted ₹5,000 · Short ₹50 · kept ₹1,000', 'Drafts to send · soonest event first · 3', '· 12 sweets · always on the POS', 'Starters · 101 dishes · pick any 2', 'Same price whatever they choose: Lunch ₹200 · Dinner ₹250 a plate → total ₹45,000'];
+      'Counted ₹5,000 · Short ₹50 · kept ₹1,000', 'Drafts to send · soonest event first · 3', '· 12 sweets · always on the POS', 'Starters · 101 dishes · pick any 2', "14 quotes don't match their booking", '3 past events are still open.', 'Same price whatever they choose: Lunch ₹200 · Dinner ₹250 a plate → total ₹45,000'];
     // Only names, ids and Latin-kept words may stay English.
     cases.forEach(s => expect(tr('gu', s).replace(/Ramesh|QTN|UPI|POS|Starters/g, '')).not.toMatch(/[A-Za-z]{2,}/));
     expect(tr('gu', 'Pick sweet')).toBe(`${tr('gu', 'sweet')} પસંદ કરો`);

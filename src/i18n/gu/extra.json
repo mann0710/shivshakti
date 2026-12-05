@@ -645,5 +645,14 @@
   "EN · ગુજરાતી": null,
   "Language / ભાષા": null,
   "ગુજરાતી · EN": null,
-  "till {0}": "{0} સુધી"
+  "till {0}": "{0} સુધી",
+  "{0} bookings are confirmed or done →": "{0} બુકિંગ કન્ફર્મ અથવા પૂર્ણ →",
+  "1 booking is confirmed or done →": "1 બુકિંગ કન્ફર્મ અથવા પૂર્ણ →",
+  "bookings are confirmed or done →": "બુકિંગ કન્ફર્મ અથવા પૂર્ણ →",
+  "{0} bookings were cancelled →": "{0} બુકિંગ રદ થયા →",
+  "1 booking was cancelled →": "1 બુકિંગ રદ થયું →",
+  "bookings were cancelled →": "બુકિંગ રદ થયા →",
+  "{0} inquiries passed with no answer →": "{0} પૂછપરછની જવાબ વગર તારીખ વીતી ગઈ →",
+  "1 inquiry passed with no answer →": "1 પૂછપરછની જવાબ વગર તારીખ વીતી ગઈ →",
+  "inquiries passed with no answer →": "પૂછપરછની જવાબ વગર તારીખ વીતી ગઈ →"
 }

@@ -18,9 +18,9 @@ const QuoteTidyBanner: React.FC<Props> = ({ quotations, onSee }) => {
   const c = fixCounts(fixes);
   const n = fixes.length;
   const parts = [
-    c.booked ? <>{c.booked} booking{c.booked > 1 ? 's are' : ' is'} confirmed or done → <b>accepted</b></> : null,
-    c.cancelled ? <>{c.cancelled} booking{c.cancelled > 1 ? 's were' : ' was'} cancelled → <b>declined</b></> : null,
-    c.passed ? <>{c.passed} inquir{c.passed > 1 ? 'ies' : 'y'} passed with no answer → <b>expired</b></> : null,
+    c.booked ? <>{c.booked > 1 ? `${c.booked} bookings are confirmed or done → ` : '1 booking is confirmed or done → '}<b>accepted</b></> : null,
+    c.cancelled ? <>{c.cancelled > 1 ? `${c.cancelled} bookings were cancelled → ` : '1 booking was cancelled → '}<b>declined</b></> : null,
+    c.passed ? <>{c.passed > 1 ? `${c.passed} inquiries passed with no answer → ` : '1 inquiry passed with no answer → '}<b>expired</b></> : null,
   ].filter(Boolean);
   const fixAll = async () => {
     setBusy(true);
