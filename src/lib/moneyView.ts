@@ -63,6 +63,8 @@ export interface Receipt { key: string; day: string; source: Source; mode: Mode;
 
 const MODE: Record<string, Mode> = { cash: 'cash', upi: 'upi', bank_transfer: 'bank', cheque: 'bank' };
 export const MODE_NAME: Record<Mode, string> = { cash: 'Cash', upi: 'UPI', bank: 'Bank' };
+// Whole phrases so each one translates as a sentence.
+const KIND_FOR = { refund: (t: string) => `refund for ${t}`, advance: (t: string) => `advance for ${t}`, payment: (t: string) => `payment for ${t}` };
 const live = (inv?: Invoice) => !!inv && inv.booking?.status !== 'cancelled';
 const firstItem = (items?: { item_name: string }[]) => items?.[0]?.item_name ?? 'Sweets';
 
@@ -77,7 +79,7 @@ export function receiptsIn(d: MoneyData, r: Range): Receipt[] {
     if (!inv && !b) return [];
     const kind = p.payment_type === 'refund' ? 'refund' : p.payment_type === 'advance' ? 'advance' : 'payment';
     return [{ key: p.id, day: p.payment_date, source: 'catering', mode: MODE[p.payment_mode] ?? 'cash', amount: Number(p.amount) || 0,
-      who: b?.customer?.name ?? 'Customer', what: `${kind} for ${b?.event_type ?? 'event'}${inv ? ` (${inv.invoice_number})` : ''}` }];
+      who: b?.customer?.name ?? 'Customer', what: [KIND_FOR[kind](b?.event_type ?? 'event'), inv?.invoice_number].filter(Boolean).join(' · ') }];
   });
   const bills = d.orders.filter(o => !isCancelled(o)).flatMap(o => billPayments(o).filter(isMoney).map((p, i): Receipt => ({
     key: `${o.id}-${i}`, day: istDay(p.at), source: 'sweets', mode: p.mode, amount: p.amount, who: o.customer_name,

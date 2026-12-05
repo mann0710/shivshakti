@@ -18,10 +18,10 @@ export const NextButton: React.FC<{ v: BookingView; onRun: (v: BookingView) => v
   </button>
 ) : null);
 
-// "11:30 AM · to 20 Dec · 175 guests · Green Lawns"
+// "11:30 AM · till 20 Dec · 175 guests · Green Lawns"
 export const detailLine = (v: BookingView) => [
   fmtTime(v.b.event_time),
-  v.end > v.start ? `to ${formatDateIST(v.end, 'd MMM')}` : '',
+  v.end > v.start ? `till ${formatDateIST(v.end, 'd MMM')}` : '',
   v.b.guest_count > 0 ? `${v.b.guest_count} guests` : '',
   v.b.venue,
 ].filter(Boolean).join(' · ');

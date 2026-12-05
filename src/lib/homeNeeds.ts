@@ -82,7 +82,7 @@ export function nextDays<E extends EventLike>(bookings: E[], today: string, days
   const end = addDays(today, days);
   const list = bookings.filter(b => b.status !== 'cancelled' && b.event_date >= today && b.event_date <= end).sort((a, b) => a.event_date.localeCompare(b.event_date));
   const dates = Array.from(new Set(list.map(b => b.event_date)));
-  const daysText = dates.length > 2 ? `${niceDay(dates[0])} to ${niceDay(dates[dates.length - 1])}` : sameMonthJoin(dates);
+  const daysText = dates.length > 2 ? `${niceDay(dates[0])} – ${niceDay(dates[dates.length - 1])}` : sameMonthJoin(dates);
   return { count: list.length, guests: list.reduce((s, b) => s + (b.guest_count || 0), 0), daysText, first: list[0] };
 }
 

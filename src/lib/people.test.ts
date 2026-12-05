@@ -96,15 +96,15 @@ describe('summarize', () => {
     const s = summarize(kaumil, records.get(kaumil.key), ctx());
     expect(s.sides).toEqual(['catering', 'sweets']);
     expect(s.catering).toBe(100000);
-    expect(s.cateringNote).toBe('1 wedding');
+    expect(s.cateringNote).toBe('1 event · Wedding');
     expect(s.sweets).toBe(1920);
     expect(s.sweetsNote).toBe('1 pre-booking');
     expect(s.notInvoiced).toBe(100000);
-    expect(s.notInvoicedNote).toBe('Wedding 19 May');
+    expect(s.notInvoicedNote).toBe('Wedding · 19 May');
     expect(s.stale.map(b => b.id)).toEqual(['b1']);
     expect(s.lastSeen).toBe('2026-05-28');
     expect(s.next).toBeNull();
-    expect(s.line).toBe('Wedding 19 May · Pre-booking 28 May');
+    expect(s.line).toBe('Wedding · 19 May · Pre-booking 28 May');
     expect(s.owes).toBe(0);
   });
 

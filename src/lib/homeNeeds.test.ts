@@ -9,7 +9,7 @@ describe('homeNeeds', () => {
     need('tidy', 'grey', 'billing', '7 past events have no invoice', 'Settle them'),
     need('bill-0', 'red', 'seasonal_billing', 'Nikuj Rana owes ₹7,350 for sweets', 'Unpaid since 30 Oct'),
     need('q23', 'purple', 'quotations', 'Kavit Mangrolya, 25 Nov: waiting for a reply', 'QTN-0023 · ₹28,800 – ₹31,600 · sent', 'Follow up'),
-    need('q15', 'amber', 'quotations', "Bhavin bhai's quote is still a draft", 'QTN-0015 · Vashtu 26 Nov, in 26 days · ₹35,175', 'Send quote'),
+    need('q15', 'amber', 'quotations', "Bhavin bhai's quote is still a draft", 'QTN-0015 · Vashtu · 26 Nov · in 26 days · ₹35,175', 'Send quote'),
     need('inv1', 'red', 'billing', 'Collect ₹66,675 from Jigar bhai', 'INV-0001'),
     need('pre-2026-11-04', 'amber', 'seasonal_billing', '2 sweets pre-bookings on 4 Nov, no advance yet', 'Krinal ₹13,603'),
   ];

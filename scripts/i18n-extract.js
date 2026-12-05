@@ -6,8 +6,9 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..', 'src');
 const OUT = path.join(ROOT, 'i18n', 'strings.en.json');
-const SKIP_DIRS = ['i18n'];
-const NON_UI_ATTRS = new Set(['className', 'style', 'key', 'type', 'id', 'name', 'href', 'src', 'role', 'value', 'inputMode',
+// The dictionary folder only; src/components/i18n holds real screen text.
+const SKIP_DIRS = [path.join(ROOT, 'i18n')];
+const NON_UI_ATTRS = new Set(['className', 'style', 'key', 'type', 'id', 'name', 'href', 'src', 'role', 'inputMode',
   'autoComplete', 'htmlFor', 'rel', 'target', 'method', 'enterKeyHint', 'pattern', 'accept', 'lang', 'dir', 'form', 'step', 'min', 'max']);
 const NON_UI_CALLS = /^(from|select|eq|neq|in|order|is|or|filter|match|rpc|upsert|update|insert|delete|gte|lte|gt|lt|like|ilike|contains|not|range|limit|getItem|setItem|removeItem|querySelector|querySelectorAll|getElementById|createElement|addEventListener|removeEventListener|getAttribute|setAttribute|hasAttribute|closest|startsWith|endsWith|includes|indexOf|split|replace|join|padStart|toLocaleString|toLocaleDateString|toLocaleTimeString|format|formatDateIST|parse|parseISO|RegExp|test|fetch|require|storage|channel|on|invalidateQueries|setQueryData|getQueryData|matchMedia|toBe|toEqual|toContain|getByText|queryByText)$/;
 
@@ -15,7 +16,7 @@ const files = [];
 (function walk(d) {
   for (const f of fs.readdirSync(d)) {
     const p = path.join(d, f);
-    if (fs.statSync(p).isDirectory()) { if (!SKIP_DIRS.includes(f)) walk(p); }
+    if (fs.statSync(p).isDirectory()) { if (!SKIP_DIRS.includes(p)) walk(p); }
     else if (/\.tsx?$/.test(f) && !/\.(test|d)\.tsx?$/.test(f) && f !== 'setupTests.ts') files.push(p);
   }
 })(ROOT);

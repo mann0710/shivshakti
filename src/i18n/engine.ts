@@ -94,15 +94,17 @@ function byPatterns(text: string, depth: number, dotOnly: boolean, noDot = false
     // A pattern without "·" never swallows "·" parts into one hole, unless it is long and text follows the hole.
     if (!m || (!p.dot && p.keys.some((k, i) => m[i + 1]?.includes('·') && (p.letters < 12 || k === p.last)))) continue;
     const vals: Record<string, string> = {};
-    let swallowed = false;
+    let swallowed = false, loose = false;
     p.keys.forEach((k, i) => {
       const v = m[i + 1] ?? '';
       const t = depth < 3 && v.trim() ? keepSpaces(v, joined(v.trim(), depth + 1) ?? find(v, depth + 1) ?? names(v.trim(), depth + 1)) : null;
       // Holes the Gujarati drops (plural endings, has/have) may hold such words.
       if (t === null && p.out.includes(`{${k}}`) && SENTENCE.test(v)) swallowed = true;
+      if (t === null && p.out.includes(`{${k}}`) && !keep(v)) loose = true;
       vals[k] = t ?? v;
     });
-    if (swallowed) continue;
+    // The "·" pass only wins when it leaves no English behind; part by part may do better.
+    if (swallowed || (dotOnly && loose)) continue;
     // An empty hole ("Day {0} {1}" with no meal) must not leave a double or edge space.
     const filled = p.out.replace(HOLE, (all, k) => vals[k] ?? all);
     const out = p.keys.some(k => !vals[k]) ? filled.replace(/ {2,}/g, ' ').trim() : filled;
@@ -120,6 +122,10 @@ function rest(text: string, dots: { out: string; changed: boolean } | null): str
   const lab = /^(.*[A-Za-z])(\s+[^A-Za-z]*\d[^A-Za-z]*)$/.exec(text);
   const head = lab && (exact.get(lab[1]) ?? lower.get(lab[1].toLowerCase()));
   if (head) return head + lab![2];
+  // "Invoice or settle: Ramesh": a known label, then a value translated or kept as typed.
+  const colon = /^([^:]+):(\s+)(.+)$/.exec(text);
+  const label = colon && (exact.get(colon[1]) ?? lower.get(colon[1].toLowerCase()));
+  if (label) return `${label}:${colon![2]}${find(colon![3]) ?? colon![3]}`;
   // Tokens only count when they leave no English word behind ("5 Dec 2026" → "5 ડિસે 2026").
   if (tokenRe) {
     const out = text.replace(tokenRe, w => tokens.get(w.toLowerCase()) ?? w);
@@ -155,7 +161,7 @@ function names(v: string, depth: number): string | null {
 // "Paid · Diwali only" and notes that start with "· " translate part by part, separators kept;
 // full when no English word is left over, so a whole-sentence pattern still gets its turn otherwise.
 function byDots(text: string, depth: number) {
-  const parts = text.split(/(\s*·\s*)/);
+  const parts = mergeKnown(text.split(/(\s*·\s*)/));
   // "· Diwali only" itself must not look itself up again.
   const lone = parts.length === 3 && !parts[0].trim();
   let full = true;
@@ -168,6 +174,19 @@ function byDots(text: string, depth: number) {
     return t ?? s;
   });
   return { out: out.join(''), changed: out.some((s, i) => s !== parts[i]), full: full && out.some((s, i) => s !== parts[i]) };
+}
+
+// Glue the longest run of parts that is itself a key ("Drafts to send · soonest event first" · 3).
+function mergeKnown(parts: string[]): string[] {
+  const out: string[] = [];
+  for (let i = 0; i < parts.length; i += 2) {
+    let j = parts.length - 1;
+    while (j > i && !exact.has(norm(parts.slice(i, j + 1).join('')))) j -= 2;
+    out.push(parts.slice(i, j + 1).join(''));
+    if (j + 1 < parts.length) out.push(parts[j + 1]);
+    i = j;
+  }
+  return out;
 }
 
 function find(text: string, depth = 0): string | null {

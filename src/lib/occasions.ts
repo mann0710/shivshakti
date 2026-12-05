@@ -89,7 +89,7 @@ export function seasonBanner<T extends Dated>(occasions: T[], today: string): Ba
   }
   const loose = occasions.find(o => o.is_active && !hasDates(o));
   if (loose) {
-    return { badge: '', title: `${loose.name} is on the counter · dates not set`, text: `Set its dates on Occasions so bills and pre-bookings count for ${loose.name}.`, short: `${loose.name} on` };
+    return { badge: '', title: `${loose.name} is on the counter · dates not set`, text: `Set its dates on Occasions so bills and pre-bookings count for ${loose.name}.`, short: `${loose.name} · on` };
   }
   const next = nextOccasion(occasions, today);
   if (next) {

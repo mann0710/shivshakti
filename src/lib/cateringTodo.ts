@@ -82,7 +82,7 @@ export function needsYou(input: {
     const range = q.total_max && q.total_max > q.total_amount ? `${inr(q.total_amount)} – ${inr(q.total_max)}` : inr(q.total_amount);
     if (q.status === 'sent' && !(r.quote_reply.on && daysBetween(q.created_at.slice(0, 10), today) >= r.quote_reply.days)) return;
     if (q.status === 'sent') items.push({ key: q.id, tone: 'purple', page: 'quotations', action: 'Follow up', title: `${nameOf(b)}, ${nice(b.event_date)}: waiting for a reply`, line: `${q.quotation_number} · ${range} · sent` });
-    else if (daysBetween(today, b.event_date) <= 45) items.push({ key: q.id, tone: 'amber', page: 'quotations', action: 'Send quote', title: `${nameOf(b)}'s quote is still a draft`, line: `${q.quotation_number} · ${b.event_type} ${nice(b.event_date)}, in ${daysBetween(today, b.event_date)} days · ${range}` });
+    else if (daysBetween(today, b.event_date) <= 45) items.push({ key: q.id, tone: 'amber', page: 'quotations', action: 'Send quote', title: `${nameOf(b)}'s quote is still a draft`, line: `${q.quotation_number} · ${b.event_type} · ${nice(b.event_date)} · in ${daysBetween(today, b.event_date)} days · ${range}` });
   });
   const c = input.credit;
   if (c && c.count && r.sweets_unpaid.on) items.push({ key: 'credit', tone: 'red', page: 'seasonal_billing', action: 'Open Credit',

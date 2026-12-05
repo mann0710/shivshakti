@@ -119,14 +119,14 @@ export const historyOf = (r: Records, ctx: Ctx): HistoryItem[] =>
   [...r.bookings.map(b => bookingItem(b, ctx)), ...r.bills.map(billItem), ...r.preorders.map(preorderItem)]
     .sort((a, b) => b.date.localeCompare(a.date));
 
-const catNote = (live: Booking[]) => (live.length === 1 ? `1 ${live[0].event_type.toLowerCase()}` : live.length ? plural(live.length, 'event') : 'No bookings');
+const catNote = (live: Booking[]) => (live.length === 1 ? `1 event · ${live[0].event_type}` : live.length ? plural(live.length, 'event') : 'No bookings');
 
 function listLine(r: Records, live: Booking[], history: HistoryItem[], ctx: Ctx): string {
   const parts: string[] = [];
   const dates = live.map(b => b.event_date).sort();
   const next = dates.find(d => d >= ctx.today);
   if (live.length > 1) parts.push(`${plural(live.length, 'event')} · ${next ? `next ${dayLabel(next, ctx.today)}` : `last ${dayLabel(dates[dates.length - 1], ctx.today)}`}`);
-  else if (live.length === 1) parts.push(`${live[0].event_type} ${dayLabel(live[0].event_date, ctx.today)}`);
+  else if (live.length === 1) parts.push(`${live[0].event_type} · ${dayLabel(live[0].event_date, ctx.today)}`);
   const sweet = history.find(h => h.side === 'sweets' && h.live);
   if (sweet) parts.push(`${sweet.kind === 'bill' ? 'Sweets bill' : 'Pre-booking'} ${dayLabel(sweet.date, ctx.today)}`);
   return parts.join(' · ');
@@ -156,7 +156,7 @@ export function summarize(p: Person, records: Records | undefined, ctx: Ctx): Su
     owes: sum(owing.map(h => h.due)),
     owesNote: owing.length === 1 ? owing[0].title : `${owing.length} unpaid`,
     notInvoiced: sum(uninvoiced.map(ctx.worth)),
-    notInvoicedNote: uninvoiced.length ? `${uninvoiced[0].event_type} ${dayLabel(uninvoiced[0].event_date, ctx.today)}${uninvoiced.length > 1 ? ` +${uninvoiced.length - 1}` : ''}` : live.some(b => b.status === 'confirmed' || b.status === 'completed') ? 'All invoiced' : live.length ? 'Nothing confirmed yet' : 'Nothing to invoice',
+    notInvoicedNote: uninvoiced.length ? `${uninvoiced[0].event_type} · ${dayLabel(uninvoiced[0].event_date, ctx.today)}${uninvoiced.length > 1 ? ` +${uninvoiced.length - 1}` : ''}` : live.some(b => b.status === 'confirmed' || b.status === 'completed') ? 'All invoiced' : live.length ? 'Nothing confirmed yet' : 'Nothing to invoice',
     lastSeen: past[0]?.date ?? null,
     next: upcoming[0] ?? null,
     stale: live.filter(b => b.status === 'confirmed' && endOf(b) < ctx.today),

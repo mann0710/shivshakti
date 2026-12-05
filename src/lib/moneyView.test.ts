@@ -48,7 +48,7 @@ describe('money in', () => {
   it('counts money kept on a cancelled event and tags sources and modes', () => {
     const list = receiptsIn(data, { from: '2026-04-01', to: TODAY });
     expect(list.map(x => x.amount)).toEqual([500, 5000, 50000, 1920]);
-    expect(list[2]).toMatchObject({ who: 'Jigar bhai', what: 'advance for Vashtu (INV-1)', source: 'catering', mode: 'cash' });
+    expect(list[2]).toMatchObject({ who: 'Jigar bhai', what: 'advance for Vashtu · INV-1', source: 'catering', mode: 'cash' });
     expect(receivedSummary(list)).toMatchObject({ total: 57420, catering: 55000, sweets: 2420, upi: 500 });
   });
   it('counts an advance before the invoice and nets off money given back', () => {
