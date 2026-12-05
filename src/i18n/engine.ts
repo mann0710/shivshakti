@@ -77,16 +77,17 @@ export const builtIn = (): Dict => base;
 function lookup(text: string, depth: number): string | null {
   const hit = exact.get(text) ?? lower.get(text.toLowerCase());
   if (hit !== undefined) return hit;
-  if (!text.includes('·')) return byPatterns(text, depth, false) ?? rest(text, null);
-  // Long keys written with "·" are the most specific; then part by part when that leaves no English.
-  const keyed = byPatterns(text, depth, true);
+  if (!text.includes('·')) return byPatterns(text, depth, 'all') ?? rest(text, null);
+  // Long keys written with "·" that leave no English win; then part by part when that leaves none,
+  // then long "·" keys holding typed names; short "·" keys never override parts that already translated.
+  const keyed = byPatterns(text, depth, 'dot');
   if (keyed !== null) return keyed;
   const dots = byDots(text, depth);
-  // Short "·" keys never override parts that already translated.
-  return (dots.full ? dots.out : null) ?? byPatterns(text, depth, false, dots.changed) ?? rest(text, dots);
+  return (dots.full ? dots.out : null) ?? byPatterns(text, depth, 'dotLoose') ?? byPatterns(text, depth, 'all', dots.changed) ?? rest(text, dots);
 }
 
-function byPatterns(text: string, depth: number, dotOnly: boolean, noDot = false): string | null {
+function byPatterns(text: string, depth: number, mode: 'all' | 'dot' | 'dotLoose', noDot = false): string | null {
+  const dotOnly = mode !== 'all';
   let weak: string | null = null;
   for (const p of patterns) {
     if ((dotOnly && (!p.dot || p.letters < 6)) || (noDot && p.dot) || (weak !== null && p.lead)) continue;
@@ -100,11 +101,12 @@ function byPatterns(text: string, depth: number, dotOnly: boolean, noDot = false
       const t = depth < 3 && v.trim() ? keepSpaces(v, joined(v.trim(), depth + 1) ?? find(v, depth + 1) ?? names(v.trim(), depth + 1)) : null;
       // Holes the Gujarati drops (plural endings, has/have) may hold such words.
       if (t === null && p.out.includes(`{${k}}`) && SENTENCE.test(v)) swallowed = true;
-      if (t === null && p.out.includes(`{${k}}`) && !keep(v)) loose = true;
+      if (p.out.includes(`{${k}}`) && !keep(t ?? v)) loose = true;
+      // A hole the Gujarati drops only ever holds an ending or one grammar word, never ", Collect" or a number.
+      if (!p.out.includes(`{${k}}`) && /[\d₹,·]|\S\s+\S/.test(v)) swallowed = true;
       vals[k] = t ?? v;
     });
-    // The "·" pass only wins when it leaves no English behind; part by part may do better.
-    if (swallowed || (dotOnly && loose)) continue;
+    if (swallowed || (mode === 'dot' && loose)) continue;
     // An empty hole ("Day {0} {1}" with no meal) must not leave a double or edge space.
     const filled = p.out.replace(HOLE, (all, k) => vals[k] ?? all);
     const out = p.keys.some(k => !vals[k]) ? filled.replace(/ {2,}/g, ' ').trim() : filled;

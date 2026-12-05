@@ -63,6 +63,9 @@ describe('engine', () => {
     expect(tr('gu', 'Pick sweet')).toBe(`${tr('gu', 'sweet')} પસંદ કરો`);
     expect(tr('gu', 'Venue: Ramesh')).toBe(`${tr('gu', 'Venue')}: Ramesh`);
     expect(tr('gu', 'Venue')).not.toBe('Venue');
+    // A long "·" key holding a typed name beats a short one; a dropped hole never eats text.
+    expect(tr('gu', "QTN-1 accepted · Kavit's booking confirmed")).toContain('Kavitનું');
+    expect(tr('gu', 'Added 3 dishes · not in Menu Builder: Paneer')).toContain('Paneer');
   });
 
   it('lets searches find a dish by its Gujarati name', () => {
