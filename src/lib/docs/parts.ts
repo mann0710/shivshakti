@@ -3,6 +3,8 @@ import { PayStep, scheduleAmounts } from './settings';
 import { esc, money } from './theme';
 import { qrSvg, upiLink } from './qr';
 import { SHOP } from '../shop';
+import { tr } from '../../i18n/engine';
+import { getDocLang } from '../../i18n/lang';
 
 export type Fact = [label: string, value: string | number | null | undefined];
 
@@ -70,7 +72,11 @@ export const endLine = (ctx: DocContext, left: string) =>
   `<div class="end"><span>${esc(left)}</span><span class="num">${esc(ctx.settings.contact_name)} · +91 ${esc(SHOP.phone)}</span></div>`;
 
 // Footer printed on every PDF page by the PDF service.
-export const footerText = (...parts: (string | undefined)[]) => parts.filter(Boolean).join(' · ');
+// PDF footer: label, typed customer name (never translated), event; in this device's PDF language.
+export const footerText = (label: string, name?: string, extra?: string) => {
+  const doc = (t?: string) => (t && getDocLang() === 'gu' ? tr('gu', t) : t);
+  return [doc(label), name, doc(extra)].filter(Boolean).join(' · ');
+};
 
 // Compact logo strip for reports, registers and prep lists; `right` is trusted HTML.
 export const slimHeader = (ctx: DocContext, kind: string, title: string, right: string) =>

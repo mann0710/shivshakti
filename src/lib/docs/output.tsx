@@ -6,7 +6,7 @@ import { ensureLogo } from './context';
 import type { Doc } from './quotationDoc';
 import { localizeHtml } from '../../i18n/html';
 import { getDocLang } from '../../i18n/lang';
-import { ensureGu, tr } from '../../i18n';
+import { ensureGu } from '../../i18n';
 
 export type ShareResult = 'shared' | 'whatsapp' | 'cancelled';
 
@@ -37,10 +37,11 @@ const save = (blob: Blob, name: string) => {
 // Builds after the logo is embedded, so the PDF service needs no network for it; text in this device's PDF language.
 async function build(make: () => Doc): Promise<Doc> {
   await ensureLogo();
+  // Gujarati failed to load (offline): the English document still goes out. Loaded first so the footer is made in Gujarati.
+  const gu = getDocLang() === 'gu' && await ensureGu().then(() => true, () => false);
   const doc = make();
-  if (getDocLang() === 'en') return doc;
-  // Gujarati failed to load (offline): the English document still goes out.
-  try { await ensureGu(); return { ...doc, html: await localizeHtml(doc.html, 'gu'), footer: tr('gu', doc.footer) }; } catch { return doc; }
+  if (!gu) return doc;
+  try { return { ...doc, html: await localizeHtml(doc.html, 'gu') }; } catch { return doc; }
 }
 
 const preparing = () => (getDocLang() === 'gu' ? 'Preparing PDF in ગુજરાતી…' : 'Preparing PDF…');

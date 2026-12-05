@@ -32,7 +32,7 @@ async function installGujarati() {
   const file = join(require('os').tmpdir(), 'fonts', 'NotoSansGujarati-Regular.ttf');
   if (fs.existsSync(file)) return;
   try {
-    const r = await fetch(GU_FONT);
+    const r = await fetch(GU_FONT, { signal: AbortSignal.timeout(4000) });
     if (r.ok) fs.writeFileSync(file, Buffer.from(await r.arrayBuffer()));
   } catch (e) {
     console.error('Gujarati font not installed', e);

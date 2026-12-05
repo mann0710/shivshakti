@@ -49,3 +49,19 @@ describe('documents in Gujarati', () => {
     expect(await leftovers(make())).toEqual([]);
   });
 });
+
+describe('Gujarati PDF footer', () => {
+  beforeAll(() => loadDictionary(dictionary, tokens));
+  afterEach(() => localStorage.removeItem('ss-doc-lang'));
+
+  it('translates the label and event, keeps the typed customer name', () => {
+    localStorage.setItem('ss-doc-lang', 'gu');
+    const footer = invoiceDoc(inv, quote({}), [], ctx).footer;
+    expect(footer).toBe(`INV-0001 · Ravi Patel · ${dictionary.Wedding}`);
+    expect(eventMenuDoc(booking as any, quote({}), ctx).footer).toContain(dictionary['Kitchen menu']);
+  });
+
+  it('stays English when PDFs are in English', () => {
+    expect(invoiceDoc(inv, quote({}), [], ctx).footer).toBe('INV-0001 · Ravi Patel · Wedding');
+  });
+});
