@@ -79,13 +79,13 @@ export const builtIn = (): Dict => base;
 function lookup(text: string, depth: number): string | null {
   const hit = exact.get(text) ?? lower.get(text.toLowerCase());
   if (hit !== undefined) return hit;
-  if (!text.includes('·')) return byPatterns(text, depth, 'all') ?? rest(text, null);
+  if (!text.includes('·')) return byPatterns(text, depth, 'all') ?? rest(text, null, depth);
   // Long keys written with "·" that leave no English win; then part by part when that leaves none,
   // then long "·" keys holding typed names; short "·" keys never override parts that already translated.
   const keyed = byPatterns(text, depth, 'dot');
   if (keyed !== null) return keyed;
   const dots = byDots(text, depth);
-  return (dots.full ? dots.out : null) ?? byPatterns(text, depth, 'dotLoose') ?? byPatterns(text, depth, 'all', dots.changed) ?? rest(text, dots);
+  return (dots.full ? dots.out : null) ?? byPatterns(text, depth, 'dotLoose') ?? byPatterns(text, depth, 'all', dots.changed) ?? rest(text, dots, depth);
 }
 
 function byPatterns(text: string, depth: number, mode: 'all' | 'dot' | 'dotLoose', noDot = false): string | null {
@@ -120,7 +120,7 @@ function byPatterns(text: string, depth: number, mode: 'all' | 'dot' | 'dotLoose
   return weak;
 }
 
-function rest(text: string, dots: { out: string; changed: boolean } | null): string | null {
+function rest(text: string, dots: { out: string; changed: boolean } | null, depth: number): string | null {
   if (dots?.changed) return dots.out;
   // "Short ₹50", "Lunch ₹200": a known label, then an amount.
   const lab = /^(.*[A-Za-z])(\s+[^A-Za-z]*\d[^A-Za-z]*)$/.exec(text);
@@ -130,6 +130,12 @@ function rest(text: string, dots: { out: string; changed: boolean } | null): str
   const colon = /^([^:]+):(\s+)(.+)$/.exec(text);
   const label = colon && (exact.get(colon[1]) ?? lower.get(colon[1].toLowerCase()));
   if (label) return `${label}:${colon![2]}${find(colon![3]) ?? colon![3]}`;
+  // "Main Course › Punjabi Sabji": each name in a menu path on its own.
+  if (text.includes(' › ') && depth < 3) {
+    const path = text.split(' › ');
+    const out = path.map(p => find(p, depth + 1) ?? p);
+    if (out.some((p, i) => p !== path[i])) return out.join(' › ');
+  }
   // Tokens only count when they leave no English word behind ("5 Dec 2026" → "5 ડિસે 2026").
   if (tokenRe) {
     const out = text.replace(tokenRe, w => tokens.get(w.toLowerCase()) ?? w);

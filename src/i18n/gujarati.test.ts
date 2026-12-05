@@ -68,6 +68,14 @@ describe('engine', () => {
     expect(tr('gu', 'Added 3 dishes · not in Menu Builder: Paneer')).toContain('Paneer');
   });
 
+  it('reads each owner-named course in a "›" path', () => {
+    setOverrides({ 'Main Course': 'મુખ્ય ભોજન', 'Punjabi Sabji': 'પંજાબી શાક' });
+    const out = tr('gu', 'Main Course › Punjabi Sabji · 101 dishes · pick any 2');
+    setOverrides({});
+    expect(out).toMatch(/^મુખ્ય ભોજન › પંજાબી શાક · 101 /);
+    expect(tr('gu', 'Rameshbhai › Patel')).toBe('Rameshbhai › Patel');
+  });
+
   it('lets searches find a dish by its Gujarati name', () => {
     expect(withGu('Save')).toContain(tr('gu', 'Save'));
     expect(withGu('Rameshbhai')).toBe('Rameshbhai');
