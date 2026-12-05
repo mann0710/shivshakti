@@ -1,4 +1,5 @@
 import type { MenuCategory, MenuItem, MenuSubcategory } from '../hooks/useMenuBuilder';
+import { withGu } from '../i18n/engine';
 
 // Menu Builder's category tree, dish filters and the package helpers that look dishes up in it.
 
@@ -32,7 +33,7 @@ export function filterDishes(dishes: Dish[], f: DishFilter): Dish[] {
   return dishes.filter(d => {
     if (!visible(d, f.showHidden)) return false;
     if (f.noPrice && Number(d.default_price) > 0) return false;
-    if (q) return [d.name, d.subcategory?.name ?? '', d.subcategory?.category?.name ?? ''].some(s => key(s).includes(q));
+    if (q) return [d.name, d.subcategory?.name ?? '', d.subcategory?.category?.name ?? ''].some(s => key(withGu(s)).includes(q));
     if (f.subId) return d.subcategory_id === f.subId;
     if (f.catId) return d.subcategory?.category_id === f.catId;
     return !!f.noPrice;

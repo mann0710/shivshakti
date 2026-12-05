@@ -1,4 +1,5 @@
 import type { SeasonalItem } from './itemCatalog';
+import { withGu } from '../i18n/engine';
 
 type Occ = { id: string; name: string; is_active: boolean };
 type Item = Pick<SeasonalItem, 'id' | 'name' | 'category' | 'occasion_id' | 'is_active'>;
@@ -19,7 +20,7 @@ export const andList = (names: string[]) =>
 export function sweetGroups<T extends Item>(items: T[], occasions: Occ[], pick = ALL, term = ''): SweetGroup<T>[] {
   const q = term.trim().toLowerCase();
   const known = new Set(occasions.map(o => o.id));
-  const match = (i: T) => !q || i.name.toLowerCase().includes(q) || (i.category ?? '').toLowerCase().includes(q);
+  const match = (i: T) => !q || withGu(i.name).toLowerCase().includes(q) || (i.category ?? '').toLowerCase().includes(q);
   const inGroup = (i: T, id: string) => (id === ALL_YEAR ? !i.occasion_id || !known.has(i.occasion_id) : i.occasion_id === id);
   const order: (Occ | null)[] = [...occasions.filter(o => o.is_active), null, ...occasions.filter(o => !o.is_active)];
   return order

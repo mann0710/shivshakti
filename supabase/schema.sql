@@ -68,3 +68,5 @@ create table if not exists seasonal_preorders (id uuid primary key default gen_r
   delivery_date date, status text not null default 'pending' constraint seasonal_preorders_status_check check (status in ('pending','confirmed','ready','delivered','cancelled')),
   year int not null, notes text, created_at timestamptz not null default now(),
   fulfillment text not null default 'pickup', delivered_at timestamptz, balance_paid numeric(12,2) not null default 0, balance_mode text);
+create table if not exists translations (en text primary key check (length(en) between 1 and 2000), gu text not null default '' check (length(gu) <= 4000),
+  auto boolean not null default false, updated_at timestamptz not null default now());

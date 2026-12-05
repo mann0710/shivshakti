@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useGuName } from '../i18n/GuField';
 import toast from 'react-hot-toast';
 import Modal from '../ui/Modal';
 import { SeasonalOccasion, useSetSeason, useUpdateSeasonalOccasion } from '../../hooks/useSeasonalOccasions';
@@ -18,8 +19,9 @@ const OccasionDialog: React.FC<Props> = ({ o, onClose, onDelete }) => {
   const [to, setTo] = useState(o.end_date ?? '');
   const [on, setOn] = useState(o.is_active);
   const [tried, setTried] = useState(false);
+  const gu = useGuName(name);
   const busy = update.isPending || setSeason.isPending;
-  const dirty = name !== o.name || from !== (o.start_date ?? '') || to !== (o.end_date ?? '') || on !== o.is_active;
+  const dirty = name !== o.name || from !== (o.start_date ?? '') || to !== (o.end_date ?? '') || on !== o.is_active || gu.dirty;
   const dates = checkDates(from, to);
   const nameError = tried && !name.trim() ? 'Give it a name' : '';
   const dateError = tried && !dates.ok ? dates.error : '';
@@ -30,6 +32,7 @@ const OccasionDialog: React.FC<Props> = ({ o, onClose, onDelete }) => {
     if (!name.trim() || !dates.ok) return;
     try {
       await update.mutateAsync({ id: o.id, name: name.trim(), start_date: from || null, end_date: to || null });
+      await gu.save(name);
       if (on !== o.is_active) await setSeason.mutateAsync(on ? { on: [o.id] } : { off: [o.id] });
       toast.success(`${name.trim()} saved`);
       onClose();
@@ -49,6 +52,7 @@ const OccasionDialog: React.FC<Props> = ({ o, onClose, onDelete }) => {
           <input value={name} onChange={e => setName(e.target.value)} />
           {nameError && <small className="bad">{nameError}</small>}
         </label>
+        {gu.field}
         <div className="sw-pair">
           <label className={`sw-field${!from || dateError ? ' bad' : ''}`}>From
             <input type="date" value={from} max={to || undefined} onChange={e => setFrom(e.target.value)} />

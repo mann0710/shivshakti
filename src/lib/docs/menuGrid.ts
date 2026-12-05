@@ -1,5 +1,7 @@
 import type { QuotationLineItem } from '../../hooks/useQuotations';
 import { esc, money } from './theme';
+import { tr } from '../../i18n/engine';
+import { getDocLang } from '../../i18n/lang';
 import { choiceGroups, pickedOf, servedItems, plateRange, ChoiceGroup } from '../quoteChoices';
 import { planCourses, servedExtra, subGroups, showSubs, Course, Entry } from '../menuOrder';
 
@@ -95,7 +97,9 @@ export function courseGrid(all: QuotationLineItem[], prices: PriceShow, mode: 'q
   };
   const blocks = blocksOf(planCourses(list, { merge: true, groups }));
   const sideLabels = blocks.flatMap(b => (b.kind === 'quick' ? b.list.map(c => c.name) : showSubs(subGroups(b.c)) ? subGroups(b.c).map(g => g.name) : []));
-  const lw = Math.min(LABEL_MAX, Math.max(56, Math.round(Math.max(0, ...sideLabels.map(s => s.length)) * 6.2)));
+  // Measured in the PDF's language: Gujarati course names differ in length.
+  const lang = getDocLang();
+  const lw = Math.min(LABEL_MAX, Math.max(56, Math.round(Math.max(0, ...sideLabels.map(s => tr(lang, s).length)) * 6.2)));
   const row = (html: string) => `<tr><td>${html}</td></tr>`;
   const side = (label: string, body: string) => `<div class="sg"><div class="sg-l">${esc(label)}</div><div>${body}</div></div>`;
 

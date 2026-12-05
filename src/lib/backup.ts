@@ -13,6 +13,7 @@ export const TABLES: { table: string; sheet: string }[] = [
   { table: 'seasonal_orders', sheet: 'Sweets bills' }, { table: 'seasonal_preorders', sheet: 'Pre-bookings' }, { table: 'seasonal_customers', sheet: 'Sweets customers' },
   { table: 'seasonal_day_closes', sheet: 'Day closes' }, { table: 'event_types', sheet: 'Event types' }, { table: 'team_members', sheet: 'Team for events' },
   { table: 'staff', sheet: 'Logins' }, { table: 'data_center', sheet: 'Settings' }, { table: 'deleted_items', sheet: 'Recycle bin' },
+  { table: 'translations', sheet: 'Gujarati names' },
 ];
 
 const cell = (v: unknown): XCell => (v === null || v === undefined ? null

@@ -1,6 +1,8 @@
 import React from 'react';
 import { Page, Role, ROLES, navFor, NavItem as Item } from './navItems';
 import { useDocSettings } from '../hooks/useDocSettings';
+import { LanguagePopover } from './i18n/LangControls';
+import { goTo } from '../hooks/useRoute';
 
 interface Props {
   currentPage: Page;
@@ -34,6 +36,7 @@ const Sidebar: React.FC<Props> = ({ currentPage, role, onNavigate, email, onSign
       <div style={{ padding: '10px 16px 14px', borderTop: '0.5px solid #E5E5E0', fontSize: 12, color: '#5A5A55' }}>
         <div style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={email}>{email || 'Shiv Shakti'}</div>
         <div style={{ color: '#6B6B66' }}>{ROLES.find(r => r.id === role)?.label}</div>
+        <div style={{ margin: '8px 0 2px' }}><LanguagePopover onEditNames={items.some(i => i.page === 'datacenter') ? () => goTo('datacenter', 'language') : undefined} /></div>
         {onSignOut && <button type="button" onClick={onSignOut} style={{ marginTop: 4, background: 'none', border: 'none', color: '#8A4B00', fontSize: 12, fontWeight: 600, cursor: 'pointer', padding: '6px 0' }}>Sign out</button>}
       </div>
     </aside>

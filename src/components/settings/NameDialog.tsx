@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import Modal from '../ui/Modal';
 import { CatNode } from '../../lib/menuCatalog';
 import SubPicker from './SubPicker';
+import { useGuName } from '../i18n/GuField';
 import '../../styles/settings.css';
 
 export interface NameResult { name: string; subId: string; price: number | null }
@@ -28,13 +29,18 @@ const NameDialog: React.FC<Props> = ({ title, sub, label = 'Name', name = '', hi
   const [cost, setCost] = useState(price ? String(price) : '');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const dirty = text !== name || where !== subId || cost !== (price ? String(price) : '');
+  const gu = useGuName(hideName ? '' : text);
+  const dirty = text !== name || where !== subId || cost !== (price ? String(price) : '') || gu.dirty;
 
   const save = async () => {
     if (!hideName && !text.trim()) { setError('Type a name'); return; }
     if (tree && !where) { setError('Pick where it goes'); return; }
     setBusy(true);
-    try { await onSave({ name: text.trim(), subId: where, price: parseFloat(cost) > 0 ? parseFloat(cost) : null }); onClose(); }
+    try {
+      await onSave({ name: text.trim(), subId: where, price: parseFloat(cost) > 0 ? parseFloat(cost) : null });
+      if (!hideName) await gu.save(text);
+      onClose();
+    }
     catch (e: any) { setError(e?.message || 'Could not save'); setBusy(false); }
   };
 
@@ -51,6 +57,7 @@ const NameDialog: React.FC<Props> = ({ title, sub, label = 'Name', name = '', hi
             <input autoFocus value={text} className={error && !text.trim() ? 'bad' : ''} onChange={e => { setText(e.target.value); setError(''); }} />
           </label>
         )}
+        {!hideName && gu.field}
         {tree && (
           <div className={`st-field${withPrice ? '' : ' full'}`}><span>Subcategory</span>
             <SubPicker tree={tree} value={where} autoFocus={hideName} bad={!!error && !where} onChange={id => { setWhere(id); setError(''); }} />

@@ -5,6 +5,7 @@ import type { Doc } from '../../lib/docs/quotationDoc';
 import { SweetReceipt } from '../../lib/thermalSlips';
 import { inr } from '../../lib/money';
 import { SUCCESS, NAVY } from '../ui/styles';
+import { DocLangSwitch } from '../i18n/LangControls';
 
 interface Props {
   receipt: SweetReceipt;
@@ -31,6 +32,7 @@ const SaleDone: React.FC<Props> = ({ receipt, invoice, change, next, onNext }) =
         <button type="button" className="ui-btn" onClick={() => downloadDoc(invoice)}>Invoice PDF</button>
         {receipt.phone && <button type="button" className="ui-btn" onClick={() => shareReceipt(receipt)}>WhatsApp</button>}
       </div>
+      <div style={{ display: 'flex', justifyContent: 'center' }}><DocLangSwitch label="Print and PDF in" /></div>
       <button type="button" className="pos-charge" style={{ marginTop: 8 }} onClick={onNext} autoFocus>{next}</button>
     </div>
   );

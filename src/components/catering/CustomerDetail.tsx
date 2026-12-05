@@ -103,7 +103,7 @@ const CustomerDetail: React.FC<Props> = ({ p, onBack, onEdit, onDelete, onCombin
             <button type="button" className="ui-btn" onClick={onCombine}>Combine</button>
           </div>
         )}
-        {p.notes && <div className="pp-notes">{p.notes}</div>}
+        {p.notes && <div className="pp-notes" translate="no">{p.notes}</div>}
       </div>
 
       <div className="pp-card">

@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import Modal from '../ui/Modal';
 import SizeChips from './SizeChips';
+import { useGuName } from '../i18n/GuField';
 import { SeasonalItem, ItemInput, toInput, nameKey, baseName, hasWeightToken } from '../../lib/itemCatalog';
 import { PriceUnit, PackDefaults, UNITS, UNIT_NAMES, buildPacks, formatSize } from '../../lib/units';
 import { inr } from '../../lib/money';
@@ -25,6 +26,7 @@ const blank = (): ItemInput => ({ name: '', unit: 'kg', rate: 0, pack_sizes: nul
 const ItemFormModal: React.FC<Props> = ({ item, items, occasions, defaults, legacy, onEditOther, onClose }) => {
   const save = useSaveSeasonalItem();
   const [f, setF] = useState<ItemInput>(() => (item ? toInput(item) : blank()));
+  const gu = useGuName(f.name);
   const [rateText, setRateText] = useState(item ? String(item.rate) : '');
   const set = (patch: Partial<ItemInput>) => setF(prev => ({ ...prev, ...patch }));
   const rate = Number(rateText) || 0;
@@ -50,6 +52,7 @@ const ItemFormModal: React.FC<Props> = ({ item, items, occasions, defaults, lega
     if (ownSizes && !f.pack_sizes!.length) { toast.error('Add at least one pack size'); return; }
     try {
       await save.mutateAsync({ id: item?.id, input: { ...f, rate } });
+      await gu.save(f.name);
       toast.success(item ? 'Item updated' : 'Item added');
       onClose();
     } catch (e: any) { toast.error(e.message || 'Could not save'); }
@@ -80,6 +83,7 @@ const ItemFormModal: React.FC<Props> = ({ item, items, occasions, defaults, lega
             </span>
           )}
         </label>
+        {gu.field && <div style={{ gridColumn: '1 / -1' }}>{gu.field}</div>}
         <label style={fieldWrap}>
           <span style={lbl}>Category</span>
           <input style={inp} list="item-categories" value={f.category ?? ''} disabled={legacy}

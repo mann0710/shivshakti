@@ -1,7 +1,7 @@
 import type { Invoice } from '../../types';
 import type { Quotation, QuotationLineItem } from '../../hooks/useQuotations';
 import { DocContext, docContext } from './context';
-import { page, esc, timeText, NAVY, HEAD_FONT } from './theme';
+import { page, esc, typed, timeText, NAVY, HEAD_FONT } from './theme';
 import { sectionHead, footerText } from './parts';
 import { courseGrid, daysOf, mealTitle, dayLabel } from './menu';
 import { servedItems } from '../quoteChoices';
@@ -66,7 +66,7 @@ export function eventMenuDoc(b: Invoice['booking'], q: Quotation | undefined, ct
   const strip = `<div class="ks"><div class="who"><img src="${esc(ctx.logo)}" alt=""><div><span class="kind">Kitchen menu</span><div class="ev">${esc(b?.event_type || 'Event')}</div></div></div>
   <div class="meta num"><b>${esc(b?.customer?.name || '—')}</b>${b?.customer?.phone ? ` · +91 ${esc(b.customer.phone)}` : ''}<br>${esc([span, b?.venue, q?.food_type, q?.quotation_number].filter(Boolean).join(' · '))}</div></div>`;
   const meals = q ? mealsOf(b, q) : [];
-  const notes = q?.notes ? `<section class="kn">${sectionHead('Notes')}<div class="txt">${esc(q.notes)}</div></section>` : '';
+  const notes = q?.notes ? `<section class="kn">${sectionHead('Notes')}<div class="txt">${typed(q.notes)}</div></section>` : '';
   const pages = meals.map((m, i) => {
     const count = servedItems(m.items).length;
     const fs = kitchenSize(count);

@@ -5,6 +5,8 @@ import { inr } from '../money';
 export const NAVY = '#1E1B6E';
 
 export const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string));
+/** Text people typed (notes, addresses): printed as written, never translated. */
+export const typed = (s: unknown) => `<span translate="no">${esc(s)}</span>`;
 export const money = (n: number) => inr(Math.round((Number(n) || 0) * 100) / 100);
 // "19:30:00" → "7:30 PM"; anything else prints as typed.
 export const timeText = (t?: string | null) => {
@@ -17,7 +19,7 @@ export const cap = (s?: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) :
 
 // Outfit has no ₹ sign; Noto Sans (loaded) draws it, as the PDF server has no other fonts.
 export const HEAD_FONT = "Outfit, 'Noto Sans', 'Noto Sans Gujarati', sans-serif";
-const FONTS = 'https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@400;600&display=swap';
+const FONTS = 'https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@400;500;600;700&display=swap';
 
 const BASE = `
 @page { size: A4; margin: 14mm 0 15mm; }
@@ -57,7 +59,7 @@ table.course th, table.course td { padding: 0; text-align: left; font-weight: in
 table.course tr { break-inside: avoid; }
 table.course thead { display: table-row-group; }
 .course-h { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-family: ${HEAD_FONT}; font-size: 12.5px; font-weight: 600; letter-spacing: 1.5px; color: var(--accent-text); text-transform: uppercase; margin-bottom: 5px; break-after: avoid; }
-.course-h span { font-family: 'Noto Sans', sans-serif; font-size: 11px; font-weight: 500; letter-spacing: 0; color: #5C5C6B; text-transform: none; white-space: nowrap; }
+.course-h span { font-family: 'Noto Sans', 'Noto Sans Gujarati', sans-serif; font-size: 11px; font-weight: 500; letter-spacing: 0; color: #5C5C6B; text-transform: none; white-space: nowrap; }
 .sg { display: grid; grid-template-columns: var(--lw, 84px) minmax(0, 1fr); gap: 10px; break-inside: avoid; }
 .sg-l { font-size: 11px; font-weight: 500; line-height: 1.3; color: #5C5C6B; padding-top: 5px; overflow-wrap: anywhere; }
 .course.quick { break-inside: avoid; }

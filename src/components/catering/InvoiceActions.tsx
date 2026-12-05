@@ -11,6 +11,7 @@ import { openWhatsApp } from '../../lib/receipt';
 import { sendReminder } from '../../lib/sessionalReceipts';
 import { SHOP } from '../../lib/shop';
 import { modeLabel } from './PaymentFields';
+import { DocLangSwitch } from '../i18n/LangControls';
 
 // WhatsApp to the saved number, else let WhatsApp ask who to send to.
 export const whatsApp = (phone: string | undefined, text: string) => {
@@ -59,6 +60,7 @@ export function useInvoiceSend(inv: Invoice, quote: Quotation | undefined, payme
     <Modal title={`Send ${inv.invoice_number}`} onClose={() => setOpen(false)} width={460} busy={busy}>
       <div className="mx-dlg">
         <p className="mx-dlg-sub">The PDF lists every payment and a UPI QR for the balance.</p>
+        <DocLangSwitch />
         <div className="mx-cards">
           {options.map(([title, line, job]) => (
             <button key={title} type="button" className="mx-rcard" style={{ gridTemplateColumns: 'minmax(0, 1fr) auto' }} disabled={busy} onClick={() => run(job)}>

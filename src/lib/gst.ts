@@ -50,8 +50,10 @@ export const taxSplit = (gstAmount: number, rate: number, shopGstin?: string | n
   ];
 };
 
+// i18n-skip: English number words; Gujarati comes from amountInWordsGu
 const ONES = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve',
   'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+// i18n-skip: English number words; Gujarati comes from amountInWordsGu
 const TENS = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
 
 const twoDigits = (n: number) => (n < 20 ? ONES[n] : `${TENS[Math.floor(n / 10)]}${n % 10 ? ` ${ONES[n % 10]}` : ''}`);
@@ -77,6 +79,7 @@ const integerWords = (n: number): string => {
 };
 
 // e.g. 102750.5 → "Rupees One Lakh Two Thousand Seven Hundred Fifty and Fifty Paise Only"
+// i18n-skip: English number words; Gujarati comes from amountInWordsGu
 export const amountInWords = (amount: number) => {
   const total = Math.round(Math.abs(amount) * 100);
   const rupees = Math.floor(total / 100);

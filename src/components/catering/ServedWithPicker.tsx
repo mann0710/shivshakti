@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { QuotationLineItem } from '../../hooks/useQuotations';
 import { isAccompaniment, servedNames } from '../../lib/menuOrder';
 import type { PickerItem } from '../../lib/quoteLines';
+import { withGu } from '../../i18n/engine';
 
 interface Props {
   item: QuotationLineItem;
@@ -19,7 +20,7 @@ const ServedWithPicker: React.FC<Props> = ({ item, menuItems, onChange, onDone }
   const list = useMemo(() => menuItems
     .filter(m => m.id !== item.item_id)
     .map(m => ({ m, acc: isAccompaniment(m.subcategory?.category?.name, m.subcategory?.name, m.name) }))
-    .filter(x => (term ? x.m.name.toLowerCase().includes(term) : x.acc || picked.includes(x.m.name)))
+    .filter(x => (term ? withGu(x.m.name).toLowerCase().includes(term) : x.acc || picked.includes(x.m.name)))
     .sort((a, b) => Number(picked.includes(b.m.name)) - Number(picked.includes(a.m.name)) || Number(b.acc) - Number(a.acc) || a.m.name.localeCompare(b.m.name))
     .slice(0, 30), [menuItems, item.item_id, term, picked]);
 

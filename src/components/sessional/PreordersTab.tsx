@@ -17,6 +17,7 @@ import PrepList from './PrepList';
 import PreorderSheet from './PreorderSheet';
 import PreorderDetail from './PreorderDetail';
 import { card, inp, empty, pill, segBtn, segWrap, PRE_STATUS, NAVY, NAVY_SOFT, DANGER } from '../ui/styles';
+import { DocLangSwitch } from '../i18n/LangControls';
 
 interface Props {
   preorders: SeasonalPreorder[];
@@ -29,7 +30,7 @@ interface Props {
 
 type Show = 'open' | 'due' | 'done' | 'all';
 type View = 'sheet' | 'list';
-const SHOW_LABEL: Record<Show, string> = { open: 'Open', due: 'Due by tomorrow', done: 'Done', all: 'All' };
+const SHOW_LABEL: Record<Show, string> = { open: 'Pending', due: 'Due by tomorrow', done: 'Done', all: 'All' };
 const PRINT_SCOPE: Record<Show, string> = { open: 'Open, not handed over yet', due: 'Due by tomorrow', done: 'Handed over or cancelled', all: 'All pre-bookings' };
 const dueBy = (p: SeasonalPreorder, day: string) => isOpen(p) && !!p.delivery_date && p.delivery_date <= day;
 
@@ -90,6 +91,7 @@ const PreordersTab: React.FC<Props> = ({ preorders, occasions, gst, onEdit, sear
             <input type="checkbox" style={{ width: 20, height: 20 }} checked={prefs.hideMoney} onChange={e => setPrefs(p => ({ ...p, hideMoney: e.target.checked }))} />
             Hide money
           </label>
+          <DocLangSwitch />
           <button type="button" className="ui-btn primary" onClick={() => downloadDoc(sheetDoc)}>Download PDF</button>
           <button type="button" className="ui-btn" onClick={() => printHtml(sheetDoc().html)}>Print sheet</button>
         </>}
@@ -125,7 +127,7 @@ const PreordersTab: React.FC<Props> = ({ preorders, occasions, gst, onEdit, sear
                 <div style={{ marginTop: 8, fontSize: 12, color: '#4A4A45', lineHeight: 1.6 }}>
                   {p.items.map((it, i) => <span key={i} style={{ marginRight: 10 }}>{it.item_name} ({formatLineSize(it.weight, it.weight_unit)}) ×{it.qty}</span>)}
                 </div>
-                {p.notes && <div style={{ fontSize: 12, color: '#5A5A55', marginTop: 4 }}>Note: {p.notes}</div>}
+                {p.notes && <div style={{ fontSize: 12, color: '#5A5A55', marginTop: 4 }}>Note: <span translate="no">{p.notes}</span></div>}
                 <div className="pos-tools" style={{ marginTop: 10 }}>
                   {isOpen(p) && <button type="button" className="ui-btn primary" onClick={() => actions.startHandover(p)}>Hand over</button>}
                   {isOpen(p) && <button type="button" className="ui-btn" onClick={() => actions.togglePacked(p)}>{isPacked(p) ? 'Not packed yet' : 'Mark packed'}</button>}

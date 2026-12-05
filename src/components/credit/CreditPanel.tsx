@@ -129,7 +129,7 @@ const CreditPanel: React.FC<Props> = ({ a, today, owner, ready, onAction, onUndo
         {a.nextFollow && <div className="cr-follow"><span>{a.nextFollow <= today ? 'Today' : shortDay(a.nextFollow, today)}</span><span><b>{a.promise?.broken ? 'Missed promise: chase it' : a.promise ? 'Check the promised payment' : 'Remind again'}</b></span></div>}
         {follows.map(e => <div key={e.id} className="cr-follow"><span>{shortDay(e.at, today)}</span><span>{followText(e, today)}</span></div>)}
         {!follows.length && !a.nextFollow && <span className="cr-foot" style={{ padding: 0 }}>No follow-ups yet.</span>}
-        {a.settings?.note && <div className="cr-follow"><span>Note</span><span>{a.settings.note}</span></div>}
+        {a.settings?.note && <div className="cr-follow"><span>Note</span><span translate="no">{a.settings.note}</span></div>}
       </div>
     </aside>
   );

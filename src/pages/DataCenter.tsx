@@ -13,6 +13,7 @@ import { inr } from '../lib/money';
 import TeamGroup from '../components/settings/TeamGroup';
 import DataGroup, { useDbUpdates } from '../components/settings/DataGroup';
 import DeviceGroup from '../components/settings/DeviceGroup';
+import LanguageGroup from '../components/settings/LanguageGroup';
 import { readTextSize } from '../lib/textSize';
 import { useStaffLogins } from '../hooks/useStaff';
 import { useHasTeamBin } from '../hooks/useSchemaStatus';
@@ -22,7 +23,7 @@ import ImportScreen from '../components/data/ImportScreen';
 import '../styles/settings.css';
 import '../styles/settings-data.css';
 
-// Settings in nine groups; each change saves by itself with Undo (text size is per device).
+// Settings in eleven groups; each change saves by itself with Undo (text size is per device).
 const DataCenter: React.FC = () => {
   const api = useSettingsSave();
   const { data: eventTypes = [] } = useEventTypes();
@@ -66,6 +67,7 @@ const DataCenter: React.FC = () => {
       case 'team': return <TeamGroup />;
       case 'data': return <DataGroup api={api} onImport={() => setImporting(true)} />;
       case 'device': return <DeviceGroup size={textSize} onSize={setTextSize} />;
+      case 'language': return <LanguageGroup />;
       default: return <div className="st-panel st-empty">No setting matches "{query}". Try "UPI" or "GST".</div>;
     }
   };

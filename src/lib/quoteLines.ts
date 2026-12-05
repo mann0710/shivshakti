@@ -1,4 +1,5 @@
 import type { QuotationLineItem } from '../hooks/useQuotations';
+import { withGu } from '../i18n/engine';
 
 // Menu Builder items as the quote editor sees them, and helpers for the dish list.
 export interface PickerItem {
@@ -33,7 +34,7 @@ export const moveLine = <T,>(list: T[], from: number, to: number): T[] => {
 export function searchDishes(menu: PickerItem[], term: string, skip: Set<string>, limit = 8): PickerItem[] {
   const t = term.trim().toLowerCase();
   if (!t) return [];
-  const hay = (m: PickerItem) => `${m.name} ${m.subcategory?.name ?? ''} ${m.subcategory?.category?.name ?? ''}`.toLowerCase();
+  const hay = (m: PickerItem) => [m.name, m.subcategory?.name ?? '', m.subcategory?.category?.name ?? ''].map(withGu).join(' ').toLowerCase();
   return menu.filter(m => !skip.has(m.id) && hay(m).includes(t))
     .sort((a, b) => Number(b.name.toLowerCase().startsWith(t)) - Number(a.name.toLowerCase().startsWith(t)) || a.name.localeCompare(b.name))
     .slice(0, limit);

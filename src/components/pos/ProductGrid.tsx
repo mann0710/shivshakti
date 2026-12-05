@@ -4,6 +4,7 @@ import { Pack, PackDefaults } from '../../lib/units';
 import ProductTile from './ProductTile';
 import { empty } from '../ui/styles';
 import './pos.css';
+import { withGu } from '../../i18n/engine';
 
 interface Props {
   items: SeasonalItem[];          // active items for the chosen occasion
@@ -34,7 +35,7 @@ const ProductGrid: React.FC<Props> = ({ items, defaults, popularity, inCart, onA
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
     return items
-      .filter(i => (q ? i.name.toLowerCase().includes(q) : chip === ALL || i.category === chip))
+      .filter(i => (q ? withGu(i.name).toLowerCase().includes(q) : chip === ALL || i.category === chip))
       .sort((a, b) => (popularity.get(b.id) ?? 0) - (popularity.get(a.id) ?? 0) || a.name.localeCompare(b.name));
   }, [items, query, chip, popularity]);
 

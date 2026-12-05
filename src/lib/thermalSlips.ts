@@ -1,6 +1,6 @@
 import type { ReceiptData } from './receipt';
 import { DocContext, docContext } from './docs/context';
-import { page, esc, money, HEAD_FONT } from './docs/theme';
+import { page, esc, typed, money, HEAD_FONT } from './docs/theme';
 import { formatLineSize } from './units';
 import { SHOP } from './shop';
 import { WALK_IN } from './posForm';
@@ -87,7 +87,7 @@ export function posBillHtml(r: SweetReceipt, ctx: DocContext = docContext()): st
     ${payRows(r)}
   </div>
   ${creditBox(r.credit)}
-  ${r.notes ? `<div class="note">${esc(r.notes)}</div>` : ''}
+  ${r.notes ? `<div class="note">${typed(r.notes)}</div>` : ''}
   ${foot(ctx.settings.bill_footer, SHOP.phone ? `Pre-book festival sweets: ${SHOP.phone}` : '')}`;
   return slip(`${r.kind} ${r.number}`, ctx, inner);
 }

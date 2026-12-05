@@ -33,7 +33,7 @@ export function creditStatementDoc(a: Account, today: string, ctx: DocContext = 
       <span class="muted">${day(from)} – ${day(today)}</span></div>
   </div>
   <section>${rows.length ? table : '<p class="muted">No credit yet.</p>'}</section>
-  ${due > 0 ? `<section><span class="lbl">Still due</span><div>${still}</div><div class="muted" style="margin-top:4px">${esc(amountInWords(due))}</div></section>` : ''}
+  ${due > 0 ? `<section><span class="lbl">Still due</span><div>${still}</div><div class="muted" style="margin-top:4px" data-words="${due}">${esc(amountInWords(due))}</div></section>` : ''}
   ${due > 0 ? upiBox(ctx, due, `Scan to pay ${money(due)}`, `Credit ${a.name}`) : ''}
   <p class="muted" style="margin-top:12px">Paid already? Please ignore this statement, or send us the UPI reference.</p>
 </div>

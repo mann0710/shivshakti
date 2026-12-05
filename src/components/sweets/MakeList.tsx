@@ -6,6 +6,7 @@ import { page, esc } from '../../lib/docs/theme';
 import { slimHeader, docTable } from '../../lib/docs/parts';
 import { docContext } from '../../lib/docs/context';
 import '../../styles/sweets.css';
+import { DocLangSwitch } from '../i18n/LangControls';
 
 const DAYS = 10;
 
@@ -35,11 +36,12 @@ const MakeList: React.FC<{ plan: MakePlan }> = ({ plan }) => {
     <section className="sw-card" aria-label="What to make">
       <div className="sw-card-head">
         <h2>What to make · next {DAYS} days</h2>
-        {plan.rows.length > 0 && (
+        {plan.rows.length > 0 && (<span style={{ display: 'inline-flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+          <DocLangSwitch label="Print in" />
           <button type="button" className="ui-btn" onClick={() => printHtml(makeHtml(plan))}>
             <span className="sw-desk">Print for the kitchen</span><span className="sw-phone">Print</span>
           </button>
-        )}
+        </span>)}
       </div>
       {plan.rows.length === 0 ? <div className="sw-empty">Nothing booked to make in the next {DAYS} days.</div> : (
         <>

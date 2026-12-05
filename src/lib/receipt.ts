@@ -2,6 +2,9 @@ import { CartLine } from './cart';
 import { formatLineSize } from './units';
 import { inr, cleanPhone } from './money';
 import { SHOP } from './shop';
+import { localizeHtml } from '../i18n/html';
+import { getDocLang } from '../i18n/lang';
+import type { Lang } from '../i18n/engine';
 
 export interface ReceiptData {
   kind: 'Bill' | 'Pre-Booking';
@@ -40,7 +43,12 @@ export const billNumber = (bill_no: number | null | undefined, id: string) =>
   bill_no ? String(bill_no) : id.slice(0, 6).toUpperCase();
 
 // Prints HTML through a hidden iframe so the app page stays put.
-export function printHtml(html: string) {
+// Prints in this device's document language (Settings › Language, or the switch beside Print).
+export function printHtml(html: string, lang: Lang = getDocLang()) {
+  localizeHtml(html, lang).catch(() => html).then(writeAndPrint);
+}
+
+function writeAndPrint(html: string) {
   const frame = document.createElement('iframe');
   Object.assign(frame.style, { position: 'fixed', right: '0', bottom: '0', width: '0', height: '0', border: '0' });
   document.body.appendChild(frame);
@@ -63,6 +71,7 @@ export function printHtml(html: string) {
 }
 
 
+// i18n-skip: customer message, sent as written
 export function whatsAppText(r: ReceiptData): string {
   return [
     `*${SHOP.name} — ${r.kind} #${r.number}*`,

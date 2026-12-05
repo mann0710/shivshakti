@@ -1,3 +1,4 @@
+import { useGuName } from '../i18n/GuField';
 import React, { useState } from 'react';
 import { format } from 'date-fns';
 import toast from 'react-hot-toast';
@@ -34,6 +35,7 @@ export const EventTypeDialog: React.FC<{ type?: EventType; usedBy: number; names
   const del = useDeleteEventType();
   const [name, setName] = useState(type?.name ?? '');
   const [error, setError] = useState('');
+  const gu = useGuName(name);
   const busy = create.isPending || update.isPending || del.isPending;
 
   const save = async () => {
@@ -43,6 +45,7 @@ export const EventTypeDialog: React.FC<{ type?: EventType; usedBy: number; names
     try {
       if (type) await update.mutateAsync({ id: type.id, name: n, oldName: type.name });
       else await create.mutateAsync(n);
+      await gu.save(n);
       toast.success(type ? 'Event type saved' : `${n} added`);
       onClose();
     } catch (e: any) { toast.error(e?.message || 'Could not save'); }
@@ -58,11 +61,12 @@ export const EventTypeDialog: React.FC<{ type?: EventType; usedBy: number; names
   };
 
   return (
-    <Modal title="Event type" onClose={onClose} width={420} busy={busy} dirty={name !== (type?.name ?? '')}
+    <Modal title="Event type" onClose={onClose} width={420} busy={busy} dirty={name !== (type?.name ?? '') || gu.dirty}
       footer={<Foot form="event-type-form" onRemove={type ? remove : undefined} onClose={onClose} primary="Save" busy={busy} />}>
       <p className="st-sub">Offered in the booking form.</p>
       <form id="event-type-form" className="st-form" onSubmit={e => { e.preventDefault(); save(); }} noValidate>
         <Input label="Name" full autoFocus value={name} error={error} onChange={e => { setName(e.target.value); setError(''); }} />
+        {gu.field}
       </form>
       {type && <p className="st-sub" style={{ marginTop: 12, marginBottom: 0 }}>
         {usedBy ? `Used by ${usedBy} booking${usedBy === 1 ? '' : 's'}. Renaming changes it on those too.` : 'No bookings use it yet.'}

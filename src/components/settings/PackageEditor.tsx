@@ -1,3 +1,4 @@
+import { useGuName } from '../i18n/GuField';
 import React, { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Menu } from '../../types';
@@ -41,8 +42,9 @@ const PackageEditor: React.FC<Props> = ({ menu, places, groups, suggestions, tak
   const [d, setD] = useState<Draft>(start);
   const [dish, setDish] = useState('');
   const [errors, setErrors] = useState<PriceErrors & { name?: string }>({});
+  const gu = useGuName(d.name);
   const busy = create.isPending || update.isPending;
-  const dirty = shape(d) !== shape(start);
+  const dirty = shape(d) !== shape(start) || gu.dirty;
 
   useEffect(() => { setD(start); setErrors({}); }, [start]);
   useEffect(() => { onDirty(dirty); }, [dirty]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -67,6 +69,7 @@ const PackageEditor: React.FC<Props> = ({ menu, places, groups, suggestions, tak
     const row = { name: d.name.trim(), price_per_plate: price, ...(tiersOn ? { price_tiers: tiered ? check.tiers : [] } : {}), category: d.category, items: d.items };
     try {
       const saved: Menu = menu ? await update.mutateAsync({ id: menu.id, ...row }) : await create.mutateAsync({ ...row, description: '', is_active: true });
+      await gu.save(row.name);
       toast.success(menu ? 'Package saved' : `${row.name} added`);
       onSaved(saved.id);
     } catch (err: any) { toast.error(err?.message || 'Could not save'); }
@@ -99,9 +102,10 @@ const PackageEditor: React.FC<Props> = ({ menu, places, groups, suggestions, tak
           <input value={d.name} placeholder="e.g. Gujarati Thali" className={errors.name ? 'bad' : ''} onChange={e => set({ name: e.target.value })} autoFocus={!menu} />
           {errors.name && <small className="bad">{errors.name}</small>}
         </label>
+        {gu.field}
         <label className="st-field"><span>Cuisine</span>
           <select value={d.category} onChange={e => set({ category: e.target.value })}>
-            {Array.from(new Set([...CUISINES, d.category])).map(c => <option key={c}>{c}</option>)}
+            {Array.from(new Set([...CUISINES, d.category])).map(c => <option key={c} value={c}>{c}</option>)}
           </select>
         </label>
       </div>

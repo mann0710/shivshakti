@@ -53,8 +53,8 @@ describe('pre-booking register print', () => {
     expect(html).toContain('<b>Thu 5 Nov</b> · 3 bookings · 7 packs');
     expect(html).not.toContain('<b>Tue 3 Nov</b> ·');
     expect(html).toContain('Vipul Prajapati');
-    expect(html).toContain('<b class="tag">DELIVERY</b> 14 Shreeji Park');
-    expect(html).toContain('<b>Note:</b> call first');
+    expect(html).toContain('<b class="tag">DELIVERY</b> <span translate="no">14 Shreeji Park');
+    expect(html).toContain('<b>Note:</b> <span translate="no">call first');
     expect(html).toContain('<b class="tag on">Packed</b>');
     expect(html).toContain('<b>Cancelled</b>');
     expect(html).toContain('₹1,000 advance');

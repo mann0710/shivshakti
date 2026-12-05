@@ -7,6 +7,7 @@ import {
 import { useHasPosPayments, POS_MIGRATION_FILE } from '../../hooks/useSeasonalOrders';
 import { useHasCredit, CREDIT_MIGRATION_FILE } from '../../hooks/useCredit';
 import { useHasBookingPayments, BOOKING_PAYMENTS_MIGRATION_FILE } from '../../hooks/useBookingPayments';
+import { useHasTranslations, TRANSLATIONS_MIGRATION_FILE } from '../../hooks/useTranslations';
 import { useRecycleBin } from '../../hooks/useRecycleBin';
 import { useBackup } from '../../hooks/useBackup';
 import { groupBin } from '../../lib/recycleBin';
@@ -29,6 +30,7 @@ export function useDbUpdates() {
     [useHasBookingPayments(), BOOKING_PAYMENTS_MIGRATION_FILE],
     [useHasPlateDiscount(), PLATE_DISCOUNT_MIGRATION_FILE],
     [useHasQuoteRevisions(), REVISIONS_MIGRATION_FILE],
+    [useHasTranslations(), TRANSLATIONS_MIGRATION_FILE],
   ];
   const checking = useIsFetching({ queryKey: ['schema_status'] }) > 0;
   return { checking, pending: checking ? [] : checks.filter(([ok]) => !ok).map(([, file]) => file) };

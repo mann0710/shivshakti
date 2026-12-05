@@ -16,6 +16,7 @@ export const quotationDates = (q: Quotation): string => {
 };
 
 // "Wed 25 Nov", or "13 Sep to 15 Sep" for several days.
+// i18n-skip: customer message, sent as written
 const whenText = (q: Quotation) => {
   const days = quoteDays(q);
   if (!days.length) return '';
@@ -23,6 +24,7 @@ const whenText = (q: Quotation) => {
 };
 
 // Friendly WhatsApp text; with several options it lists each option's total.
+// i18n-skip: customer message, sent as written
 export const quotationMessage = (q: Quotation, options: Quotation[] = []): string => {
   const first = String(q.customer?.name || '').trim().split(/\s+/)[0];
   const hello = first ? `Namaste ${first} ji` : 'Namaste';

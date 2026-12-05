@@ -108,7 +108,7 @@ const DayCloseTab: React.FC = () => {
             onChange={e => set({ cashOutNote: e.target.value })} />}
           <Line label="Should be in the drawer" value={inr(expected)} strong />
           <div className="pos-note" style={{ background: '#F4F6FF', borderColor: '#D5DBF5', color: '#1A1A18' }}>
-            UPI received <b>{inr(sum.upi_total)}</b> in {sum.upi_count} payment{sum.upi_count === 1 ? '' : 's'}. Check this against your UPI app.
+            UPI received <b>{inr(sum.upi_total)}</b><span>{` in ${sum.upi_count} payment${sum.upi_count === 1 ? '' : 's'}. Check this against your UPI app.`}</span>
           </div>
           <div style={{ fontSize: 12, color: '#5A5A55' }}>
             {sum.bills_count} bill{sum.bills_count === 1 ? '' : 's'} · sold {inr(sum.sales_total)}{sum.unpaid_total ? ` · ${inr(sum.unpaid_total)} left unpaid` : ''}

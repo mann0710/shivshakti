@@ -2,7 +2,7 @@
 import { BillRow, STAGE_LABEL } from '../billList';
 import type { PayKind } from '../payments';
 import { DocContext, docContext } from './context';
-import { page, esc, money } from './theme';
+import { page, esc, typed, money } from './theme';
 import { header, facts, sumRows, SumRow, terms, endLine, footerText } from './parts';
 import { Doc, fileSafe } from './quotationDoc';
 import { qrSvg, upiLink } from './qr';
@@ -54,7 +54,7 @@ export function sweetsInvoiceDoc(r: BillRow, occasion?: string, ctx: DocContext 
   ${r.cancelled ? `<div class="void-stamp">Cancelled${r.cancelReason ? ` · ${esc(r.cancelReason)}` : ''}</div>` : ''}
   <div class="intro">
     <div class="fact"><span class="lbl">Bill to</span><span class="big">${esc(walkIn ? 'Walk-in customer' : r.name)}</span>
-      ${r.phone ? `<span class="muted num">+91 ${esc(r.phone)}</span>` : ''}${r.address ? `<span class="muted">${esc(r.address)}</span>` : ''}</div>
+      ${r.phone ? `<span class="muted num">+91 ${esc(r.phone)}</span>` : ''}${r.address ? `<span class="muted">${typed(r.address)}</span>` : ''}</div>
     ${facts([['For', ref], ['Occasion', occasion], ...(r.kind === 'booking' ? [['Pickup / delivery', day(r.pickup)] as [string, string], ['Status', STAGE_LABEL[r.stage]] as [string, string]] : []),
       ...(r.paid ? [] : [['Payment', 'Not paid yet'] as [string, string]])])}
   </div>
@@ -62,8 +62,8 @@ export function sweetsInvoiceDoc(r: BillRow, occasion?: string, ctx: DocContext 
   <tbody>${r.lines.map((l, i) => `<tr><td class="muted">${i + 1}</td><td><b>${esc(l.item_name)}</b></td><td>${formatLineSize(l.weight, l.weight_unit)}</td><td class="r">${l.qty}</td><td class="r">${money(l.price)}</td><td class="r">${money(l.line_total)}</td></tr>`).join('')}</tbody></table></div>
   <div class="muted" style="margin-top:6px;font-size:12px">${r.lines.length} item${r.lines.length === 1 ? '' : 's'} · ${packs} pack${packs === 1 ? '' : 's'}${taxed ? ` · prices include GST ${rate}%` : ''}</div></section>
   <section class="split">
-    <div><span class="lbl">Amount in words</span><div style="font-weight:600;margin-top:3px">${esc(amountInWords(r.total))}</div>${paid}
-      ${r.notes ? `<div style="margin-top:12px"><span class="lbl">Note</span><div>${esc(r.notes)}</div></div>` : ''}
+    <div><span class="lbl">Amount in words</span><div style="font-weight:600;margin-top:3px" data-words="${r.total}">${esc(amountInWords(r.total))}</div>${paid}
+      ${r.notes ? `<div style="margin-top:12px"><span class="lbl">Note</span><div>${typed(r.notes)}</div></div>` : ''}
       ${payTo(ctx, r.due, ref, r.cancelled)}</div>
     <div><div class="sum">${sumRows(totals)}<div class="due"><span>${r.cancelled ? 'Cancelled' : r.due > 0 ? 'Balance due' : 'Fully paid'}</span><b class="num">${money(r.due)}</b></div></div>
       <div class="sw-sign"><div></div><span class="muted">For ${esc(s.sweets_name)} · Authorised signatory</span></div></div>

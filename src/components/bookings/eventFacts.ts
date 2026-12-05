@@ -92,6 +92,7 @@ export function moneyRows(v: BookingView, pct: number): MoneyRow[] {
 }
 
 // WhatsApp link that reminds the customer of what is still due.
+// i18n-skip: customer message, sent as written
 export function remindHref(v: BookingView): string | null {
   const phone = v.b.customer?.phone?.trim();
   const due = Number(v.invoice?.balance_due) || 0;
@@ -101,6 +102,7 @@ export function remindHref(v: BookingView): string | null {
 }
 
 // Message sent with the invoice PDF.
+// i18n-skip: customer message, sent as written
 export const invoiceText = (v: BookingView) => {
   const i = v.invoice!;
   const due = Number(i.balance_due) || 0;

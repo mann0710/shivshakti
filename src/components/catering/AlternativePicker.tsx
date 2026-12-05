@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { QuotationLineItem } from '../../hooks/useQuotations';
 import type { PickerItem } from '../../lib/quoteLines';
+import { withGu } from '../../i18n/engine';
 
 interface Props {
   forName: string;          // dish the alternatives are for
@@ -20,7 +21,7 @@ const AlternativePicker: React.FC<Props> = ({ forName, course, menuItems, items,
 
   const fromQuote = items.filter(i => !i.choice && i.item_name !== forName && (term ? i.item_name.toLowerCase().includes(term) : i.subcategory_name === course));
   const fromMenu = useMemo(() => menuItems
-    .filter(m => !inMenu.has(m.id) && (!term || m.name.toLowerCase().includes(term)))
+    .filter(m => !inMenu.has(m.id) && (!term || withGu(m.name).toLowerCase().includes(term)))
     .sort((a, b) => Number(b.subcategory?.name === course) - Number(a.subcategory?.name === course) || a.name.localeCompare(b.name))
     .slice(0, 30), [menuItems, inMenu, term, course]);
 

@@ -8,6 +8,7 @@ export type ReceiptLang = 'en' | 'hi';
 type Key = 'greeting' | 'received' | 'kind_advance' | 'kind_payment' | 'refunded' | 'totals' | 'paid_full' | 'thanks'
   | 'mode_cash' | 'mode_upi' | 'mode_bank_transfer' | 'mode_cheque';
 
+// i18n-skip: customer message, sent as written
 const TEXT: Record<ReceiptLang, Record<Key, string>> = {
   en: {
     greeting: 'Namaste {name} ji,',

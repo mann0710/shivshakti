@@ -6,6 +6,7 @@ import { quotationMessage, shareQuotation, maskPhone, quotePdf } from '../../lib
 import { optionTitle } from '../../lib/quoteOptions';
 import { downloadDoc } from '../../lib/docs/output';
 import { PickCard, useMedia, PHONE, firstName } from './bits';
+import { DocLangSwitch } from '../i18n/LangControls';
 
 interface Props {
   quote: Quotation;
@@ -59,6 +60,7 @@ const SendDialog: React.FC<Props> = ({ quote, options, all: startAll, withPrices
 
   return (
     <Modal title={phone ? `Send ${quote.quotation_number}` : `Send ${quote.quotation_number} to ${who}`} onClose={onClose} busy={busy} width={560} footer={footer}>
+      <div style={{ marginBottom: 10 }}><DocLangSwitch /></div>
       <p className="q-dlg-sub">{phone ? `To ${who}${number ? ` · ${number}` : ''}` : number ? `Saved number ${number}.` : 'No saved number — pick the chat in WhatsApp.'}</p>
       {!phone && <div className="q-info">On a computer, WhatsApp opens with this message and the PDF is saved to Downloads: drag it into the chat. On a phone the PDF goes straight in.</div>}
       {!phone && <div className="q-h">What to send</div>}

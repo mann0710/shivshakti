@@ -1,7 +1,7 @@
 import type { Invoice, Payment } from '../../types';
 import type { Quotation } from '../../hooks/useQuotations';
 import { DocContext, docContext } from './context';
-import { page, esc, money, cap, timeText } from './theme';
+import { page, esc, typed, money, cap, timeText } from './theme';
 import { header, facts, sectionHead, sumRows, SumRow, upiBox, endLine, footerText } from './parts';
 import { courseGrid, mealSchedule, daysOf, mealTitle, mealSaving, offerOf, dayLabel, guestsText } from './menu';
 import { Doc, docFileName } from './quotationDoc';
@@ -80,7 +80,7 @@ export function invoiceDoc(inv: Invoice, q: Quotation | undefined, payments: Pay
 <div class="wrap">
   <div class="intro">
     <div class="fact"><span class="lbl">Bill to</span><span class="big">${esc(c?.name || 'Customer')}</span>
-      ${c?.phone ? `<span class="muted num">+91 ${esc(c.phone)}</span>` : ''}${c?.address ? `<span class="muted">${esc(c.address)}</span>` : ''}
+      ${c?.phone ? `<span class="muted num">+91 ${esc(c.phone)}</span>` : ''}${c?.address ? `<span class="muted">${typed(c.address)}</span>` : ''}
       ${c?.gstin ? `<span class="num"><b>GSTIN</b> ${esc(c.gstin)}</span>` : ''}</div>
     ${facts([['Event', b?.event_type], ['Date & time', [span, timeText(b?.event_time)].filter(Boolean).join(' · ')], ['Venue', b?.venue],
       ['Guests', guestsText(inv.is_multi_day ? (inv.event_days as Quotation['event_days']) : [], b?.guest_count || 0)], ...(taxed ? [['Place of supply', placeOfSupply(ctx.gstNumber, c?.gstin)] as [string, string]] : []),
@@ -89,7 +89,7 @@ export function invoiceDoc(inv: Invoice, q: Quotation | undefined, payments: Pay
   <section><div class="box"><table class="t"><thead><tr><th style="width:28px">#</th><th>Description</th>${taxed ? '<th>SAC</th>' : ''}<th class="r">Qty</th><th class="r">Rate</th><th class="r">Amount</th></tr></thead>
   <tbody>${lines.map((l, i) => `<tr><td class="muted">${i + 1}</td><td><b>${esc(l.title)}</b>${l.sub ? `<small>${esc(l.sub)}</small>` : ''}</td>${sac}<td class="r">${l.qty}</td><td class="r">${money(l.rate)}</td><td class="r">${money(l.amount)}</td></tr>`).join('')}</tbody></table></div></section>
   <section class="split">
-    <div><span class="lbl">Amount in words</span><div style="font-weight:600;margin-top:3px">${esc(amountInWords(inv.total_amount))}</div>${paid}</div>
+    <div><span class="lbl">Amount in words</span><div style="font-weight:600;margin-top:3px" data-words="${inv.total_amount}">${esc(amountInWords(inv.total_amount))}</div>${paid}</div>
     <div class="sum">${sumRows(totals)}<div class="due"><span>${inv.balance_due > 0 ? 'Balance due' : 'Fully paid'}</span><b class="num">${money(Math.max(0, inv.balance_due))}</b></div></div>
   </section>
   <div class="close">${s.invoice_qr && inv.balance_due > 0 ? upiBox(ctx, inv.balance_due, `Pay the balance ${money(inv.balance_due)}`, inv.invoice_number) : '<div></div>'}

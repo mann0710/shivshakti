@@ -51,7 +51,7 @@ const PreorderDetail: React.FC<Props> = ({ p, occasion, actions, onEdit, onPrint
             <span>{p.status === 'cancelled' ? 'Cancelled · nothing to collect' : due ? 'Balance' : 'Fully paid'}</span><span>{inr(due)}</span>
           </div>
         </div>
-        {p.notes && <div style={{ color: '#5A5A55' }}>Note: {p.notes}</div>}
+        {p.notes && <div style={{ color: '#5A5A55' }}>Note: <span translate="no">{p.notes}</span></div>}
         <div className="pos-tools">
           {open && <button type="button" className="ui-btn primary" onClick={then(() => actions.startHandover(p))}>Hand over{due ? ` · collect ${inr(due)}` : ''}</button>}
           {!open && p.status === 'delivered' && due > 0 && <button type="button" className="ui-btn primary" onClick={then(() => actions.startCollect(p))}>Collect {inr(due)}</button>}

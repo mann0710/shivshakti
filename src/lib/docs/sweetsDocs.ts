@@ -1,7 +1,7 @@
 // Pre-booking A4 slip; the 80 mm counter bill lives in ../thermalSlips (posBillHtml).
 import type { ReceiptData } from '../receipt';
 import { DocContext, docContext } from './context';
-import { page, esc, money, HEAD_FONT } from './theme';
+import { page, esc, typed, money, HEAD_FONT } from './theme';
 import { header, signatures, sumRows, SumRow } from './parts';
 import { formatLineSize, formatSize, unitFromLine } from '../units';
 
@@ -21,7 +21,7 @@ export function preorderSlipHtml(r: ReceiptData, ctx: DocContext = docContext())
 <div class="wrap">
   <div class="intro" style="grid-template-columns:minmax(0,1fr) 250px">
     <div class="fact"><span class="lbl">Customer</span><span class="big">${esc(r.customer_name)}</span>
-      ${r.phone ? `<span class="num">+91 ${esc(r.phone)}</span>` : ''}${b.address ? `<span class="muted">${esc(b.address)}</span>` : ''}
+      ${r.phone ? `<span class="num">+91 ${esc(r.phone)}</span>` : ''}${b.address ? `<span class="muted">${typed(b.address)}</span>` : ''}
       <span class="muted">${pickup ? 'Pickup from the shop' : 'Home delivery'}</span></div>
     <div class="when"><span class="lbl" style="color:#8A4B00">${pickup ? 'Pickup on' : 'Delivery on'}</span>
       <b class="num">${esc(r.delivery_date || 'Date to confirm')}</b><span>Status: ${esc(b.status)}${b.handed_over ? ` · ${esc(b.handed_over)}` : ''}</span></div>
@@ -29,7 +29,7 @@ export function preorderSlipHtml(r: ReceiptData, ctx: DocContext = docContext())
   <section><div class="box"><table class="t"><thead><tr><th>Item</th><th>Pack</th><th class="r">Qty</th><th class="r">Total qty</th><th class="r">Price</th><th class="r">Amount</th></tr></thead>
   <tbody>${r.lines.map(l => `<tr><td><b>${esc(l.item_name)}</b></td><td>${formatLineSize(l.weight, l.weight_unit)}</td><td class="r">${l.qty}</td><td class="r muted">${formatSize(l.weight * l.qty, unitFromLine(l.weight_unit))}</td><td class="r">${money(l.price)}</td><td class="r">${money(l.line_total)}</td></tr>`).join('')}</tbody></table></div></section>
   <section class="split">
-    <div><span class="lbl">Note</span><div style="margin-top:3px">${r.notes ? esc(r.notes) : 'Please bring this slip at pickup.'}</div><div class="muted" style="margin-top:6px">${r.lines.length} item${r.lines.length === 1 ? '' : 's'} · ${packs} pack${packs === 1 ? '' : 's'}${r.discount > 0 ? ` · discount ${money(r.discount)} applied` : ''}</div></div>
+    <div><span class="lbl">Note</span><div style="margin-top:3px">${r.notes ? typed(r.notes) : 'Please bring this slip at pickup.'}</div><div class="muted" style="margin-top:6px">${r.lines.length} item${r.lines.length === 1 ? '' : 's'} · ${packs} pack${packs === 1 ? '' : 's'}${r.discount > 0 ? ` · discount ${money(r.discount)} applied` : ''}</div></div>
     <div class="sum">${sumRows(pays)}<div class="due"><span>${(r.balance ?? 0) > 0 ? `Balance ${pickup ? 'at pickup' : 'on delivery'}` : 'Fully paid'}</span><b class="num">${money(r.balance ?? 0)}</b></div></div>
   </section>
   <div style="margin-top:40px">${signatures('Customer signature', 'For Shiv Shakti')}</div>

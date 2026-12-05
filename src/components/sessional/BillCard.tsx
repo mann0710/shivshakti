@@ -65,7 +65,7 @@ const BillCard: React.FC<Props> = ({ row: r, occasion, overdue, menu, onCollect,
         <b style={{ marginRight: 8 }}>{r.lines.length} item{r.lines.length === 1 ? '' : 's'} · {packs} pack{packs === 1 ? '' : 's'}</b>
         {r.lines.map((it, i) => <span key={i} style={{ marginRight: 10 }}>{it.item_name} ({formatLineSize(it.weight, it.weight_unit)}) ×{it.qty}</span>)}
       </div>
-      {r.notes && <div style={{ fontSize: 12, color: '#5A5A55', marginTop: 4 }}>Note: {r.notes}</div>}
+      {r.notes && <div style={{ fontSize: 12, color: '#5A5A55', marginTop: 4 }}>Note: <span translate="no">{r.notes}</span></div>}
       <div className="pos-tools" style={{ marginTop: 10 }}>
         {onCollect && <button type="button" className="ui-btn primary" onClick={onCollect}>Collect {inr(r.due)}</button>}
         {onRemind && <button type="button" className="ui-btn" onClick={onRemind}>Remind</button>}

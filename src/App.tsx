@@ -24,6 +24,7 @@ import { leaveThen } from './hooks/useLeaveGuard';
 import { useAuth } from './hooks/useAuth';
 import { usePosFull } from './hooks/usePosFull';
 import { useDocContextSync } from './hooks/useDocSettings';
+import { useTranslationsSync } from './hooks/useTranslations';
 import LoginScreen from './components/LoginScreen';
 import SetPasswordDialog from './components/settings/SetPasswordDialog';
 import { goTo, useRoute } from './hooks/useRoute';
@@ -33,7 +34,7 @@ const queryClient = new QueryClient();
 export type { Page };
 
 // Keeps printed documents in step with Data Center settings.
-const DocContextSync: React.FC = () => { useDocContextSync(); return null; };
+const DocContextSync: React.FC = () => { useDocContextSync(); useTranslationsSync(); return null; };
 
 function App() {
   const route = useRoute();

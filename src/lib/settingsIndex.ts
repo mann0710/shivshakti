@@ -1,6 +1,6 @@
 // The Settings groups, every row they show (for search) and the status line under each group.
 
-export type GroupId = 'business' | 'money' | 'documents' | 'catering' | 'sweets' | 'credit' | 'reminders' | 'team' | 'data' | 'device';
+export type GroupId = 'business' | 'money' | 'documents' | 'catering' | 'sweets' | 'credit' | 'reminders' | 'team' | 'data' | 'device' | 'language';
 
 export const GROUPS: { id: GroupId; title: string; sub: string }[] = [
   { id: 'business', title: 'Business', sub: 'Printed on every quotation, invoice and sweets bill.' },
@@ -13,6 +13,7 @@ export const GROUPS: { id: GroupId; title: string; sub: string }[] = [
   { id: 'team', title: 'Team & access', sub: 'Who can sign in and what they see.' },
   { id: 'data', title: 'Data', sub: 'Get data in and out, keep it safe.' },
   { id: 'device', title: 'This device', sub: 'Saved on this computer or phone only.' },
+  { id: 'language', title: 'Language & Gujarati names', sub: 'Screens and PDFs in English or Gujarati.' },
 ];
 
 const R = (group: GroupId, label: string, words = '') => ({ group, label, words });
@@ -45,6 +46,8 @@ export const SETTING_ROWS = [
   R('data', 'Import from Excel', 'upload xlsx csv dishes sweets customers'), R('data', 'Download everything', 'export excel xlsx'), R('data', 'Backup copy', 'backup json'),
   R('data', 'Recycle bin', 'deleted restore'), R('data', 'Database updates', 'migration schema'),
   R('device', 'Text size', 'font bigger smaller zoom large small a+ a-'), R('device', 'Sweets POS full screen', 'pos counter sidebar hide'),
+  R('language', 'Screens on this device', 'gujarati english language bhasha ગુજરાતી'), R('language', 'PDFs and prints', 'gujarati english language pdf print'),
+  R('language', 'Gujarati names', 'translate translation dish names auto ગુજરાતી'),
 ];
 
 // Groups with at least one row matching every word typed, and those rows' labels.
@@ -102,5 +105,6 @@ export function groupNotes(i: StatusInput): Record<GroupId, GroupNote> {
     data: i.updates ? { note: `${plural(i.updates, 'database update')} to run`, warn: true }
       : i.backupStale ? { note: 'No backup this week', warn: true } : { note: 'Backed up · database up to date', warn: false },
     device: { note: `Text size ${Math.round((i.textSize ?? 1) * 100)}%`, warn: false },
+    language: { note: 'English or ગુજરાતી · names for dishes and documents', warn: false },
   };
 }

@@ -38,7 +38,7 @@ export function creditReport(inp: ReportInput): Report {
     return { name: a.name, phone: formatPhone(a.phone), a0: by[0], a1: by[1], a2: by[2], a3: by[3], total: a.owed };
   });
   const promises = accounts.filter(a => a.promise).map(a => ({
-    name: a.name, by: showDay(a.promise!.date), amount: a.promise!.amount || a.owed, status: a.promise!.broken ? 'Missed' : 'Open',
+    name: a.name, by: showDay(a.promise!.date), amount: a.promise!.amount || a.owed, status: a.promise!.broken ? 'Missed' : 'Pending',
   }));
   const owed = sumBy(accounts, a => a.owed);
 

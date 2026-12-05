@@ -3,7 +3,7 @@ import { nameKey, baseName } from './itemCatalog';
 import { PriceUnit, formatSize, formatLineSize, unitFromLine } from './units';
 import { balanceOf, fulfillmentOf, isOpenPreorder, isPacked, DateSpan } from './preorders';
 import { dayName } from './occasions';
-import { esc, money } from './docs/theme';
+import { esc, typed, money } from './docs/theme';
 import { fileSafe, Doc } from './docs/quotationDoc';
 
 // The paper pre-booking register: what to make and pack, then numbered bookings by day with the money to collect.
@@ -106,8 +106,8 @@ function rowHtml({ n, p, items, due }: PrintRow, cash: boolean): string {
   const live = isLive(p);
   const given = p.status === 'delivered';
   const paid = p.advance_paid;
-  const addr = fulfillmentOf(p) === 'delivery' ? `<div class="sm">${tag('DELIVERY')} ${esc(p.address ?? '')}</div>` : '';
-  const note = p.notes?.trim() ? `<div class="note"><b>Note:</b> ${esc(p.notes.trim())}</div>` : '';
+  const addr = fulfillmentOf(p) === 'delivery' ? `<div class="sm">${tag('DELIVERY')} ${typed(p.address ?? '')}</div>` : '';
+  const note = p.notes?.trim() ? `<div class="note"><b>Note:</b> ${typed(p.notes.trim())}</div>` : '';
   const sweets = `<div class="its">${items.map(i => `<span><span>${esc(i.name)}</span><span class="q">${esc(i.size)} × <b>${i.qty}</b></span></span>`).join('')}</div>${note}`;
   const collect = !live ? '<b>Cancelled</b>'
     : `<b class="amt">${due > 0 ? money(due) : 'Paid'}</b>${paid > 0 ? `<div class="sm mut">${money(paid)} ${given ? 'paid' : 'advance'}</div>` : ''}`;
@@ -127,13 +127,13 @@ const cssText = (s: string) => `"${s.replace(/["\\]/g, '\\$&').replace(/</g, '\\
 // Running title and print time sit in the page margins from page 2 on.
 const css = (run: string, printed: string, note: string) => `
 @page { size: A4 landscape; margin: 11mm 10mm 12mm;
-  @top-left { content: ${cssText(run)}; font: 600 10pt Inter, Arial, sans-serif; color: #1A1A18; }
-  @top-right { content: ${cssText(printed)}; font: 9pt Inter, Arial, sans-serif; color: #4A4A45; }
-  @bottom-left { content: ${cssText(note)}; font: 9pt Inter, Arial, sans-serif; color: #4A4A45; }
-  @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 700 9.5pt Inter, Arial, sans-serif; color: #1A1A18; } }
+  @top-left { content: ${cssText(run)}; font: 600 10pt Inter, Arial, 'Noto Sans Gujarati', sans-serif; color: #1A1A18; }
+  @top-right { content: ${cssText(printed)}; font: 9pt Inter, Arial, 'Noto Sans Gujarati', sans-serif; color: #4A4A45; }
+  @bottom-left { content: ${cssText(note)}; font: 9pt Inter, Arial, 'Noto Sans Gujarati', sans-serif; color: #4A4A45; }
+  @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 700 9.5pt Inter, Arial, 'Noto Sans Gujarati', sans-serif; color: #1A1A18; } }
 @page :first { margin-top: 8mm; @top-left { content: none; } @top-right { content: none; } }
 * { box-sizing: border-box; margin: 0; }
-body { font: 13px/1.35 Inter, 'Noto Sans', Arial, sans-serif; color: #1A1A18; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font: 13px/1.35 Inter, 'Noto Sans', 'Noto Sans Gujarati', Arial, sans-serif; color: #1A1A18; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 @media screen { body { max-width: 277mm; margin: 0 auto; padding: 16px; } }
 .hd { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; border-bottom: 3px solid #1A1A18; padding-bottom: 7px; margin-bottom: 10px; }
 h1 { font-size: 22px; line-height: 1.15; } .hd p { font-size: 14px; margin-top: 2px; } .hd .r { text-align: right; } .hd .r b { font-size: 15px; }

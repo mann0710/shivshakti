@@ -109,6 +109,7 @@ export const receiptDoc = (r: SweetReceipt): Doc => ({
 export const printReceipt = (r: SweetReceipt) => printHtml(receiptDoc(r).html);
 
 // Polite WhatsApp nudge with the amount due (and the UPI ID when one is saved).
+// i18n-skip: customer message, sent as written
 export function reminderText(name: string, due: number, what: string): string {
   const upi = docContext().settings.upi_id.trim();
   return [
@@ -122,6 +123,7 @@ export function reminderText(name: string, due: number, what: string): string {
 export const sendReminder = (phone: string, name: string, due: number, what: string) => openWhatsApp(phone, reminderText(name, due, what));
 
 // Asks for an advance to confirm a pre-booking (no money taken yet).
+// i18n-skip: customer message, sent as written
 export function advanceText(name: string, day: string, total: number): string {
   const upi = docContext().settings.upi_id.trim();
   return [`Namaste ${name},`, `Your sweets pre-booking for ${formatDateIST(day, 'd MMM')} comes to ${inr(total)}.`,

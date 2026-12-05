@@ -4,6 +4,10 @@ import './index.css';
 import App from './App';
 import { applyTextSize, readTextSize } from './lib/textSize';
 import reportWebVitals from './reportWebVitals';
+import { UI_LANG, getDocLang } from './i18n/lang';
+import { ensureGu } from './i18n';
+import { startDomTranslation } from './i18n/dom';
+import './styles/lang.css';
 
 // This device's text size, before the first paint.
 applyTextSize(readTextSize());
@@ -35,17 +39,29 @@ class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { err
   }
 }
 
-const root = ReactDOM.createRoot(
-  document.getElementById('root') as HTMLElement
-);
-root.render(
-  <React.StrictMode>
-    <ErrorBoundary>
-      <App />
-    </ErrorBoundary>
-  </React.StrictMode>
-);
-mounted = true;
+// Gujarati screens: font and dictionary first, so the first paint is already in Gujarati.
+async function boot() {
+  if (UI_LANG === 'gu') {
+    document.documentElement.lang = 'gu';
+    const font = document.createElement('link');
+    font.rel = 'stylesheet';
+    font.href = 'https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;500;600;700&display=swap';
+    document.head.appendChild(font);
+    await ensureGu().then(() => startDomTranslation()).catch(e => console.error('Gujarati could not load', e));
+  }
+  // Gujarati PDFs only: load the words in the background for the first print.
+  else if (getDocLang() === 'gu') ensureGu().catch(() => undefined);
+  const root = ReactDOM.createRoot(document.getElementById('root') as HTMLElement);
+  root.render(
+    <React.StrictMode>
+      <ErrorBoundary>
+        <App />
+      </ErrorBoundary>
+    </React.StrictMode>
+  );
+  mounted = true;
+}
+boot();
 
 // If you want to start measuring performance in your app, pass a function
 // to log results (for example: reportWebVitals(console.log))

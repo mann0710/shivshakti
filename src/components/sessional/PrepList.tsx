@@ -12,6 +12,7 @@ import { slimHeader, sectionHead, docTable } from '../../lib/docs/parts';
 import { docContext } from '../../lib/docs/context';
 import PickupDates from './PickupDates';
 import { card, th, td, empty, NAVY } from '../ui/styles';
+import { DocLangSwitch } from '../i18n/LangControls';
 
 // Kitchen prep sheet: how much of each sweet to make for open pre-bookings, by delivery date.
 export function prepByDate(preorders: SeasonalPreorder[]) {
@@ -60,6 +61,7 @@ const PrepList: React.FC<{ preorders: SeasonalPreorder[] }> = ({ preorders }) =>
         <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
           <PickupDates label="Kitchen prep dates" value={span} onChange={setSpan} />
           {days.length > 0 && <>
+            <DocLangSwitch />
             <button type="button" className="ui-btn primary" onClick={() => downloadDoc(make)}>Download PDF</button>
             <button type="button" className="ui-btn" onClick={() => printHtml(make().html)}>Print</button>
           </>}

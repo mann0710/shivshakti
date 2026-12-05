@@ -8,6 +8,7 @@ import { Lang } from './types';
 
 type Key = 'greeting' | 'due_one' | 'due_many' | 'promise' | 'pay_upi' | 'pay_counter' | 'thanks' | 'bill' | 'old_balance' | 'prebooking';
 
+// i18n-skip: customer message, sent as written
 const TEXT: Record<Lang, Record<Key, string>> = {
   en: {
     greeting: 'Namaste {name} ji,',

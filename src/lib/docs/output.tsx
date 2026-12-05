@@ -4,6 +4,9 @@ import { supabase } from '../supabase';
 import { printHtml, openWhatsApp } from '../receipt';
 import { ensureLogo } from './context';
 import type { Doc } from './quotationDoc';
+import { localizeHtml } from '../../i18n/html';
+import { getDocLang } from '../../i18n/lang';
+import { ensureGu } from '../../i18n';
 
 export type ShareResult = 'shared' | 'whatsapp' | 'cancelled';
 
@@ -31,14 +34,18 @@ const save = (blob: Blob, name: string) => {
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 };
 
-// Builds after the logo is embedded, so the PDF service needs no network for it.
+// Builds after the logo is embedded, so the PDF service needs no network for it; text in this device's PDF language.
 async function build(make: () => Doc): Promise<Doc> {
   await ensureLogo();
-  return make();
+  if (getDocLang() === 'gu') await ensureGu();
+  const doc = make();
+  return { ...doc, html: await localizeHtml(doc.html, getDocLang()) };
 }
 
+const preparing = () => (getDocLang() === 'gu' ? 'Preparing PDF in ગુજરાતી…' : 'Preparing PDF…');
+
 export async function downloadDoc(make: () => Doc): Promise<void> {
-  const id = toast.loading('Preparing PDF…');
+  const id = toast.loading(preparing());
   const doc = await build(make);
   const blob = await pdfBlob(doc);
   if (blob) { save(blob, doc.fileName); toast.success('PDF downloaded', { id }); return; }
@@ -52,7 +59,7 @@ type Nav = Navigator & { canShare?: (d: ShareData) => boolean };
 
 // Share sheet on phones (straight into WhatsApp), download + WhatsApp chat on desktops.
 export async function shareDoc(make: () => Doc, text: string, phone?: string | null): Promise<ShareResult> {
-  const id = toast.loading('Preparing PDF…');
+  const id = toast.loading(preparing());
   const doc = await build(make);
   const blob = await pdfBlob(doc);
   toast.dismiss(id);

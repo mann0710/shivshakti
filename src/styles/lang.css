@@ -1,0 +1,49 @@
+/* Language controls and Gujarati type */
+:lang(gu) body, html[lang="gu"] body { font-family: Inter, 'Noto Sans Gujarati', system-ui, -apple-system, sans-serif; }
+html[lang="gu"] * { letter-spacing: normal; }
+.lang-seg { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: 1px solid #D0D0CC; border-radius: 10px; overflow: hidden; background: #fff; }
+.lang-seg button { border: none; background: transparent; color: #4A4A45; font-size: 14px; min-height: 40px; padding: 0 14px; cursor: pointer; white-space: nowrap; }
+.lang-seg button + button { border-left: 1px solid #D0D0CC; }
+.lang-seg button[aria-checked="true"] { background: var(--primary); color: #fff; font-weight: 600; }
+.lang-seg button:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--accent); }
+.lang-seg.sm button { min-height: 34px; padding: 0 10px; font-size: 13px; }
+.lang-doc { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.lang-menu { display: flex; flex-direction: column; gap: 8px; }
+.lang-menu > span { font-size: 12px; font-weight: 600; color: #6B6B66; }
+.lang-menu .lang-seg { width: 100%; }
+.lang-pop { position: relative; }
+.lang-pop > .lang-pill { border: 1px solid #E8A867; background: #FFF1E3; border-radius: 999px; padding: 4px 10px; color: #8A4B00; font-size: 12px; font-weight: 600; cursor: pointer; min-height: 28px; }
+.lang-pop-card { position: absolute; bottom: calc(100% + 8px); left: 0; width: 248px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px; box-shadow: 0 6px 18px rgba(0,0,0,0.12); z-index: 30; }
+.gu-field { display: flex; flex-direction: column; gap: 5px; }
+.gu-field > label { font-size: 12.5px; font-weight: 600; color: #4A4A45; }
+.gu-field > label small { font-weight: 500; color: #6B6B66; }
+.gu-row { display: flex; gap: 8px; }
+.gu-row input { flex: 1; min-width: 0; font-size: 15px; border: 1px solid #D0D0CC; border-radius: 9px; padding: 9px 11px; background: #fff; }
+.gu-row input.auto { border-color: #E8A867; background: #FFFBF5; }
+.gu-row .ui-btn { flex-shrink: 0; }
+.gu-note { font-size: 12.5px; color: var(--muted); }
+.gu-note.auto { color: #8A4B00; }
+/* Settings › Language names table */
+.nm { display: flex; flex-direction: column; gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.nm-tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.nm-tabs button { flex-shrink: 0; border: 1px solid #D0D0CC; background: #fff; color: #4A4A45; border-radius: 999px; padding: 0 14px; min-height: 36px; font-size: 13.5px; cursor: pointer; white-space: nowrap; }
+.nm-tabs button.on { border-color: var(--accent); background: #FFF1E3; color: #8A4B00; font-weight: 600; }
+.nm-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.nm-bar input[type="search"] { flex: 1 1 220px; min-width: 0; border: 1px solid #D0D0CC; border-radius: 9px; padding: 9px 11px; font-size: 14px; background: #fff; }
+.nm-list { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; }
+.nm-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) 112px; gap: 12px; align-items: center; padding: 8px 12px; }
+.nm-row + .nm-row { border-top: 1px solid #F0EFEA; }
+.nm-en { display: flex; flex-direction: column; min-width: 0; }
+.nm-en b { font-weight: 500; font-size: 14px; overflow-wrap: anywhere; }
+.nm-en small { color: #6B6B66; font-size: 12px; }
+.nm-row input { width: 100%; font-size: 15px; border: 1px solid #D0D0CC; border-radius: 9px; padding: 8px 10px; background: #fff; }
+.nm-row input.auto { border-color: #E8A867; background: #FFFBF5; }
+.nm-row input.empty { border-style: dashed; }
+.nm-end { display: flex; justify-content: flex-end; }
+.nm-end small { font-size: 12.5px; color: var(--muted); }
+.nm-end small.ok { color: #2E7D32; }
+.nm-end small.bad { color: var(--danger); }
+@media (max-width: 720px) {
+  .nm-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .nm-row input { grid-column: 1 / -1; grid-row: 2; }
+}

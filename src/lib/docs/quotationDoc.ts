@@ -1,7 +1,7 @@
 import type { Quotation } from '../../hooks/useQuotations';
 import { DocContext, docContext } from './context';
 import { scheduleAmounts } from './settings';
-import { page, esc, money, cap, timeText } from './theme';
+import { page, esc, typed, money, cap, timeText } from './theme';
 import { header, facts, sectionHead, sumRows, SumRow, banner, paySteps, StepOption, chips, terms, upiBox, signatures, endLine, footerText } from './parts';
 import { courseGrid, coursesOf, hasItemPrices, priceShow, PriceShow, mealSchedule, daysOf, mealTitle, mealSaving, offerOf, guestsText, wasText } from './menu';
 import { discountSaving, plateOff, quotePlate, showsDiscount } from '../mealPrice';
@@ -160,7 +160,7 @@ export function quotationDoc(q: Quotation, opts: { withPrices?: boolean; options
 
   const details = grouped
     ? options.map(o => `${menuSection(o, prices(o), `${optionTitle(o)} — the menu`)}${priceSection(o, prices(o), `${optionTitle(o)} — price`)}`).join('')
-    : `${menuSection(q, prices(q), 'The menu')}${q.notes ? `<section>${sectionHead('Notes')}<div style="white-space:pre-line;font-size:13px">${esc(q.notes)}</div></section>` : ''}${priceSection(q, prices(q))}`;
+    : `${menuSection(q, prices(q), 'The menu')}${q.notes ? `<section>${sectionHead('Notes')}<div style="white-space:pre-line;font-size:13px">${typed(q.notes)}</div></section>` : ''}${priceSection(q, prices(q))}`;
 
   // The total sits on page 1 too: a WhatsApp preview shows only the first page.
   const total: [string, string] | null = grouped ? null : isRange(q) ? ['Estimated total', rangeText(q.total_amount, q.total_max ?? 0)] : q.total_amount > 0 ? ['Total', money(q.total_amount)] : null;

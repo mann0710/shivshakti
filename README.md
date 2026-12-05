@@ -566,10 +566,12 @@ src/
   lib/priceTiers.ts, lib/docs/rateCard.ts     package price by guest count; the printable sweets rate card
   hooks/useStaff.ts, components/navItems.ts   team logins and invites; which screens each role sees
   lib/quoteMath.ts                  shared catering money math
+  i18n/, components/i18n/           English/Gujarati: engine, screen and document translation, language controls, Gujarati name field
+  lib/translationSources.ts, lib/autoTranslate.ts, api/translate.js   names list for Settings › Language; free auto-translate
   pages/                            one file per screen
 supabase/
   schema.sql                        baseline schema (inferred from the code, for local dev)
-  migrations/                       SQL to run on the live database (pack sizes, security/RLS, item prices + GSTIN, invoice/quote numbers, pre-booking fulfillment, document settings, quote options, POS payments, spends, team roles + recycle bin + food styles + price tiers, Packed status, sale cancel + bills in the bin)
+  migrations/                       SQL to run on the live database (pack sizes, security/RLS, item prices + GSTIN, invoice/quote numbers, pre-booking fulfillment, document settings, quote options, POS payments, spends, team roles + recycle bin + food styles + price tiers, Packed status, sale cancel + bills in the bin, Gujarati names)
 ```
 
 ## Tests and checks
@@ -584,6 +586,22 @@ npx eslint src --ext .ts,.tsx                     # lint (the hosted build fails
 
 `supabase/schema.sql` recreates every table, so you can run the app against a local Postgres + PostgREST (e.g. Docker) instead of the live project.
 
-## Translations
+## Translations (English and Gujarati)
 
-The app is English only today and has no translation files. Customer messages (credit reminders, booking payment receipts) come in English and Hindi; the Hindi text was made with a translation pass, so edit it there. Gujarati or other languages need to be translated separately by the owner. If the app itself gets translations later, add English and Hindi first.
+Every screen, menu, button, message, PDF and print can be in **English or ગુજરાતી**.
+
+- **Screens:** sidebar pill *EN · ગુજરાતી* (phone: *More › ભાષા · Language*) or *Settings › Language & Gujarati names*. Saved per device; switching reloads the app.
+- **PDFs and prints:** a second setting per device, also shown as *PDF in English | ગુજરાતી* beside Send, Download and Print (quote Send box, invoice Send box, POS sale done, pre-booking sheet, kitchen prep list, What to make). Amounts in words print in Gujarati (`i18n/numberWords.ts`), and the PDF file name stays English.
+- **Names:** dishes, courses, sweets, packages, event types and occasions get a **Gujarati name** field when added or edited. It fills itself with a free machine translation (Google translate, then transliteration for Gujarati names typed in English letters, via `api/translate.js`), shown in orange until someone edits or approves it. *Settings › Language & Gujarati names* lists every name with tabs, search and the filters *Missing* and *To check*, plus **Fill N missing automatically**. The *App words* tab lets the owner change any built-in Gujarati word.
+- **Never translated:** what people typed (customer names, notes, addresses; `typed()` in `lib/docs/theme.ts` and `translate="no"` on screens), customer WhatsApp messages (English/Hindi as before, marked `// i18n-skip`), Excel/CSV headers and backups.
+- **Search** in Menu Builder, the quote dish picker, the POS and Sweets also matches Gujarati names.
+
+**How it works:** the app is written in English. On Gujarati screens `i18n/dom.ts` swaps visible text (and placeholders, titles, labels) for its Gujarati from an English-keyed dictionary; React still owns every element, so nothing else changes. Documents go through `i18n/html.ts` (`localizeHtml`) before the PDF service or the print window. Lookup (`i18n/engine.ts`): exact text, then `{0}` patterns (holes may hold a number, a name or another known phrase), then " · " parts, then month/day/unit words. Owner entries from the `translations` table win over the built-in words and are cached on the device.
+
+**Files:** `src/i18n/gu/*.json` (built-in Gujarati, one file per area; `null` = text people never see; `extra.json` for new words), `glossary.gu.json` (fixed terms: Credit = ક્રેડિટ, Quote = ક્વોટેશન …), `strings.en.json` (every English string, made by the extractor).
+
+**Adding text to the app:** write English as usual, then run `node scripts/i18n-extract.js` and add the new keys from `strings.en.json` to `src/i18n/gu/extra.json` (a test fails while any key is missing). Mark code that builds non-UI text with `// i18n-skip` (statement) or `i18n-skip-file`. To debug a Gujarati screen run `localStorage.setItem('ss-i18n-debug','1')`, reload, then `__i18nMissing()` in the console.
+
+**Database:** run `supabase/migrations/20261205_translations.sql` once (Settings › Data lists it until it is done). Until then the built-in Gujarati works and the Gujarati name fields stay hidden.
+
+**Other languages:** only English and Gujarati ship. Hindi or any other language is a file drop-in: copy `src/i18n/gu/` to a new folder, translate the values (by hand or with a translation tool), and add the language to `LANGS` in `i18n/lang.ts`. Please translate further languages yourself; customer messages (credit reminders, booking receipts) keep their own English and Hindi text in `lib/credit/messages.ts` and `lib/bookingReceipt.ts`.
