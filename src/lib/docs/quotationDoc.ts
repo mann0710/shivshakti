@@ -39,7 +39,7 @@ export function dueText(when: string, event: string, issued: string): string {
     if (d.getUTCDate() !== dd) d.setUTCDate(0); // 31 May − 1 month = 30 Apr, not 1 May
   } else d.setUTCDate(d.getUTCDate() - n * (m[2].toLowerCase() === 'week' ? 7 : 1));
   const due = d.toISOString().slice(0, 10);
-  return issued && due <= issued ? 'Before the event' : `${when} · by ${day(due)}`;
+  return issued && due <= issued ? 'Before the event' : `${when} · pay by ${day(due)}`;
 }
 
 // Event date(s): the meal dates for multi-day quotes, else the booking's date and time.

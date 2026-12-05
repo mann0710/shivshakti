@@ -2,12 +2,12 @@
 export type Lang = 'en' | 'gu';
 export type Dict = Record<string, string>;
 
-interface Pattern { re: RegExp; keys: string[]; out: string; letters: number; size: number; dot: boolean }
+interface Pattern { re: RegExp; keys: string[]; out: string; letters: number; size: number; dot: boolean; last: string; lead: boolean }
 
 const LATIN = /[A-Za-z]/;
 // Words that stay in Latin script in Gujarati text too.
 export const KEEP_LATIN = new Set(['AM', 'PM', 'GST', 'GSTIN', 'CGST', 'SGST', 'IGST', 'UPI', 'PDF', 'QR', 'POS', 'FSSAI', 'SAC', 'HSN',
-  'WhatsApp', 'Excel', 'CSV', 'OK', 'ID', 'URL', 'SQL', 'Supabase', 'Google', 'Rs', 'NEFT', 'IMPS', 'RTGS', 'IFSC', 'PAN', 'A4', 'mm']);
+  'WhatsApp', 'Excel', 'CSV', 'OK', 'ID', 'URL', 'SQL', 'Supabase', 'Google', 'Rs', 'NEFT', 'IMPS', 'RTGS', 'IFSC', 'PAN', 'A4', 'mm', 'am', 'pm']);
 /** True when every Latin word left is one that stays Latin ("7:30 PM", "GST 5%"). */
 export const onlyKeptLatin = (s: string) => (s.match(/[A-Za-z][A-Za-z0-9]*/g) || []).every(w => KEEP_LATIN.has(w));
 const HOLE = /\{(\w+)\}/g;
@@ -33,9 +33,15 @@ function compile(key: string, out: string): Pattern | null {
   const parts = key.split(HOLE);
   let src = '';
   // Holes may be empty: plural endings ("event{1}") are "s" or nothing, and Gujarati drops them.
-  parts.forEach((p, i) => { if (i % 2) { keys.push(p); src += '(.*?)'; } else src += escRe(p); });
+  // A hole between two spaces may be empty with one space left ("{0}-dish {1} menu" with no food type).
+  const between = (h: number) => parts[h - 1].endsWith(' ') && (parts[h + 1] ?? '').startsWith(' ');
+  parts.forEach((p, i) => {
+    if (!(i % 2)) { src += escRe(i < parts.length - 1 && between(i + 1) ? p.slice(0, -1) : p); return; }
+    keys.push(p);
+    src += between(i) ? '(?: (.*?))?' : '(.*?)';
+  });
   const letters = letterCount(key);
-  return letters >= 3 ? { re: new RegExp(`^${src}$`, 's'), keys, out, letters, size: key.replace(HOLE, '').length, dot: key.includes('·') } : null;
+  return letters >= 3 ? { re: new RegExp(`^${src}$`, 's'), keys, out, letters, size: key.replace(HOLE, '').length, dot: key.includes('·'), last: parts[parts.length - 1] === '' ? keys[keys.length - 1] : '', lead: parts[0] === '' } : null;
 }
 
 function rebuild() {
@@ -70,25 +76,47 @@ export const builtIn = (): Dict => base;
 function lookup(text: string, depth: number): string | null {
   const hit = exact.get(text) ?? lower.get(text.toLowerCase());
   if (hit !== undefined) return hit;
-  const dots = text.includes('·') ? byDots(text, depth) : null;
-  if (dots?.full) return dots.out;
+  if (!text.includes('·')) return byPatterns(text, depth, false) ?? rest(text, null);
+  // Long keys written with "·" are the most specific; then part by part when that leaves no English.
+  const keyed = byPatterns(text, depth, true);
+  if (keyed !== null) return keyed;
+  const dots = byDots(text, depth);
+  // Short "·" keys never override parts that already translated.
+  return (dots.full ? dots.out : null) ?? byPatterns(text, depth, false, dots.changed) ?? rest(text, dots);
+}
+
+function byPatterns(text: string, depth: number, dotOnly: boolean, noDot = false): string | null {
+  let weak: string | null = null;
   for (const p of patterns) {
+    if ((dotOnly && (!p.dot || p.letters < 6)) || (noDot && p.dot) || (weak !== null && p.lead)) continue;
     const m = p.re.exec(text);
-    // A pattern without "·" never swallows several "·" parts into one hole.
-    if (!m || (!p.dot && m.slice(1).some(v => v.includes('·')))) continue;
+    // A pattern without "·" never swallows "·" parts into one hole, unless it is long and text follows the hole.
+    if (!m || (!p.dot && p.keys.some((k, i) => m[i + 1]?.includes('·') && (p.letters < 12 || k === p.last)))) continue;
     const vals: Record<string, string> = {};
     let swallowed = false;
     p.keys.forEach((k, i) => {
-      const v = m[i + 1];
-      const t = depth < 3 && v.trim() ? keepSpaces(v, find(v, depth + 1)) : null;
+      const v = m[i + 1] ?? '';
+      const t = depth < 3 && v.trim() ? keepSpaces(v, joined(v.trim(), depth + 1) ?? find(v, depth + 1) ?? names(v.trim(), depth + 1)) : null;
       // Holes the Gujarati drops (plural endings, has/have) may hold such words.
       if (t === null && p.out.includes(`{${k}}`) && SENTENCE.test(v)) swallowed = true;
       vals[k] = t ?? v;
     });
     if (swallowed) continue;
-    return p.out.replace(HOLE, (all, k) => vals[k] ?? all);
+    const out = p.out.replace(HOLE, (all, k) => vals[k] ?? all);
+    // "{0} sweet" catching "Pick" is a count pattern holding a word of its own: a later "Pick {0}" fits better.
+    const first = m[1] ?? '';
+    if (p.lead && p.letters <= 8 && /^[A-Za-z]+$/.test(first) && exact.has(first)) { weak ??= out; continue; }
+    return out;
   }
+  return weak;
+}
+
+function rest(text: string, dots: { out: string; changed: boolean } | null): string | null {
   if (dots?.changed) return dots.out;
+  // "Short ₹50", "Lunch ₹200": a known label, then an amount.
+  const lab = /^(.*[A-Za-z])(\s+[^A-Za-z]*\d[^A-Za-z]*)$/.exec(text);
+  const head = lab && (exact.get(lab[1]) ?? lower.get(lab[1].toLowerCase()));
+  if (head) return head + lab![2];
   // Tokens only count when they leave no English word behind ("5 Dec 2026" → "5 ડિસે 2026").
   if (tokenRe) {
     const out = text.replace(tokenRe, w => tokens.get(w.toLowerCase()) ?? w);
@@ -97,15 +125,39 @@ function lookup(text: string, depth: number): string | null {
   return null;
 }
 
+const keep = (s: string) => !LATIN.test(s) || onlyKeptLatin(s);
+
+// A hole holding joined fragments (" and records ₹500, then shows the receipt"), piece by piece.
+function joined(v: string, depth: number): string | null {
+  // ", then …" splits twice; glue the lone comma back on (no lookbehind: older iPhones).
+  const lead: string[] = [];
+  v.split(/(?=,\s|\s(?:and|then)\s)/).forEach(s => (lead[lead.length - 1] === ',' ? (lead[lead.length - 1] += s) : lead.push(s)));
+  if (lead.length < 2) return null;
+  const out = lead.map(s => (keep(s) ? s : keepSpaces(s, find(s, depth + 1))));
+  return out.every(x => x !== null) ? out.join('') : null;
+}
+
+// A list of names ("lunch and dinner"): the joining words translate, names stay as typed.
+function names(v: string, depth: number): string | null {
+  const list = v.split(/(\s(?:and|or)\s|,\s)/);
+  if (list.length < 2) return null;
+  const out = list.map((s, i) => (i % 2 ? keepSpaces(s, find(s, depth + 1)) ?? s : keep(s) ? s : find(s, depth + 1) ?? (SENTENCE.test(s) ? null : s)));
+  return out.every(x => x !== null) ? out.join('') : null;
+}
+
 // "Paid · Diwali only" and notes that start with "· " translate part by part, separators kept;
-// full when no English word is left over.
+// full when no English word is left over, so a whole-sentence pattern still gets its turn otherwise.
 function byDots(text: string, depth: number) {
   const parts = text.split(/(\s*·\s*)/);
+  // "· Diwali only" itself must not look itself up again.
+  const lone = parts.length === 3 && !parts[0].trim();
   let full = true;
   const out = parts.map((s, i) => {
     if (i % 2 || !s.trim()) return s;
-    const t = find(s, depth + 1);
-    if (t === null && LATIN.test(s) && !onlyKeptLatin(s)) full = false;
+    // A part after "·" may only have a "· collect {0}" key.
+    const t = find(s, depth + 1) ?? (i && !lone && depth < 3 ? find(`· ${s.trim()}`, depth + 1)?.replace(/^\s*·\s*/, '') ?? null : null);
+    const left = t ?? s;
+    if (LATIN.test(left) && !onlyKeptLatin(left)) full = false;
     return t ?? s;
   });
   return { out: out.join(''), changed: out.some((s, i) => s !== parts[i]), full: full && out.some((s, i) => s !== parts[i]) };
@@ -117,7 +169,8 @@ function find(text: string, depth = 0): string | null {
   if (cache.has(n)) return cache.get(n)!;
   const r = lookup(n, depth);
   if (cache.size > 20000) cache.clear();
-  cache.set(n, r);
+  // Deep lookups stop translating holes, so only full-depth answers are kept.
+  if (depth < 2) cache.set(n, r);
   return r;
 }
 

@@ -68,7 +68,7 @@ const CreditTab: React.FC<Props> = ({ onBill, onCustomer, search: startQ }) => {
       {accounts.length ? <b>{EMPTY[filter]}</b> : (
         <>
           <b>Nobody owes you anything yet.</b>
-          <span>Pick <b>Credit</b> as the way to pay at the counter, or add an old balance from your paper register.</span>
+          <span>Pick Credit as the way to pay at the counter, or add an old balance from your paper register.</span>
           {ready && <button type="button" className="ui-btn primary" onClick={() => setDlg({ k: 'opening' })}>+ Add old balance</button>}
         </>
       )}

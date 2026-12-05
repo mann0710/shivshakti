@@ -35,7 +35,7 @@ const SavePackageDialog: React.FC<Props> = ({ q, busy, onClose, onSave }) => {
       </div>
       {choices.length > 0 && (
         <label className="q-check"><input type="checkbox" checked={keep} onChange={e => setKeep(e.target.checked)} />
-          Keep {choices.join(' and ')} as {choices.length > 1 ? 'choices' : 'a choice'}</label>
+          {choices.length > 1 ? `Keep ${choices.join(' and ')} as choices` : `Keep ${choices[0]} as a choice`}</label>
       )}
       <p className="q-hint">Price by number of guests can be added on the Packages page.</p>
     </Modal>

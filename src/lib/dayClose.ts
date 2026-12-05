@@ -108,4 +108,4 @@ export function buildClose(w: OpenWindow, s: DaySummary, i: CloseInput, closedAt
 }
 
 export const differenceOf = (c: Pick<DayClose, 'counted_cash' | 'expected_cash'>) => roundMoney(c.counted_cash - c.expected_cash);
-export const differenceLabel = (d: number) => (d === 0 ? 'Matches' : d < 0 ? 'Short' : 'Extra');
+export const differenceLabel = (d: number) => (d === 0 ? 'Exact' : d < 0 ? 'Short' : 'Excess');

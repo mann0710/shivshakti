@@ -62,7 +62,7 @@ export function needsYou(input: {
   const items: NeedItem[] = todo.owing.filter(o => r.pay_due.on && (!o.booking || daysBetween(today, o.booking.event_date) <= r.pay_due.days)).map(o => ({
     key: o.invoice.id, tone: 'red', page: 'billing', action: 'Record payment',
     title: `Collect ${inr(o.invoice.balance_due)} from ${nameOf(o.booking)}`,
-    line: `${o.invoice.invoice_number} · ${o.booking ? `${o.booking.event_type} on ${nice(o.booking.event_date)} · ${eventWhen(o.booking, today, o.days)}` : `${o.days} days since the event`}`,
+    line: `${o.invoice.invoice_number} · ${o.booking ? `${o.booking.event_type} · ${nice(o.booking.event_date)} · ${eventWhen(o.booking, today, o.days)}` : `${o.days} days since the event`}`,
   }));
   const ahead = (p: Pre) => daysBetween(today, p.date);
   byDay(preorders.filter(p => p.open && p.advance <= 0 && ahead(p) >= 0 && ahead(p) <= 7), (d, list) => items.push({

@@ -11,6 +11,7 @@ const MealRangeBox: React.FC<{ f: QuoteForm }> = ({ f }) => {
   const list = rangedMeals(f.eventDays);
   if (!f.isMultiDay || !list.length) return null;
   const names = list.map(x => `Day ${x.day} ${cap(x.meal.meal_type)}`);
+  const which = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0];
   const both = list.length === 1 ? 'this meal' : list.length === 2 ? 'both meals' : `all ${list.length} meals`;
   const apply = () => {
     const before = f.eventDays;
@@ -19,7 +20,7 @@ const MealRangeBox: React.FC<{ f: QuoteForm }> = ({ f }) => {
   };
   return (
     <div className="q-warnbox q-ranges" aria-live="polite">
-      <span><b>Your customer will see a total of {range(f.totals.final, f.totalMax)}</b> because {list.length === 1 ? '1 meal depends' : `${list.length} meals depend`} on what they choose: {names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0]}.</span>
+      <span><b>Your customer will see a total of {range(f.totals.final, f.totalMax)}.</b> {list.length === 1 ? `1 meal depends on what they choose: ${which}.` : `${list.length} meals depend on what they choose: ${which}.`}</span>
       <span>Same price whatever they choose: {list.map(x => `${cap(x.meal.meal_type)} ${inr(setMealOnePrice(x.meal, true).per_plate_amount)}`).join(' · ')} a plate → total {inr(f.totalMax ?? f.totals.final)}</span>
       <button type="button" className="ui-btn primary" onClick={apply}>Use one price on {both}</button>
     </div>

@@ -158,7 +158,7 @@ describe('invoice and event menu', () => {
 
 describe('quotation dates', () => {
   it('dates a step before the event, or says before the event once that date has passed', () => {
-    expect(dueText('One month before the event', '2026-12-20', '2026-10-31')).toBe('One month before the event · by 20 Nov 2026');
+    expect(dueText('One month before the event', '2026-12-20', '2026-10-31')).toBe('One month before the event · pay by 20 Nov 2026');
     expect(dueText('One month before the event', '2026-11-27', '2026-11-26')).toBe('Before the event');
     expect(dueText('On booking', '2026-11-27', '2026-11-26')).toBe('On booking');
     expect(dueText('One month before the event', '2027-05-31', '2027-01-01')).toContain('by 30 Apr 2027');

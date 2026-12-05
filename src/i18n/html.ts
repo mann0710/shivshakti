@@ -13,7 +13,8 @@ const withGuFont = (css: string) => css.replace(/(font(?:-family)?\s*:[^;{}]*?)(
   (all, head, sep, generic) => (head.includes('Noto Sans Gujarati') ? all : `${head}${sep || ', '}'Noto Sans Gujarati', ${generic}`));
 const withCssText = (css: string) => css.replace(/content:\s*"([^"]*)"/g, (all, text) => {
   const t = translate(text);
-  return t === null ? all : `content: "${t.replace(/"/g, '\\"')}"`;
+  // CSS escapes, so a translation can never close the string or the <style> element.
+  return t === null ? all : `content: "${t.replace(/[\\"<>\n\r]/g, c => `\\${c.charCodeAt(0).toString(16)} `)}"`;
 });
 
 export async function localizeHtml(html: string, lang: Lang): Promise<string> {

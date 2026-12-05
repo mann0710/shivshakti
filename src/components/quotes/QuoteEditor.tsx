@@ -169,7 +169,7 @@ const QuoteEditor: React.FC<Props> = ({ f, session, hasOptions, pdfPrices, onPdf
             <div className="q-ed-main">
               {accepted && (
                 <div role="status" className="q-warnbox q-lock">
-                  <span>{locked ? <><b>{f.editingQuotation?.quotation_number} is accepted and locked{revs.length ? ` · revision ${revs.length + 1}` : ''}.</b> {who} confirmed {inr(f.editingQuotation?.total_amount ?? 0)}{paid > 0 ? ` · ${inr(paid)} received` : ''}.</> : <><b>Changing an accepted quote.</b> Send {who} the updated quote when you are done.</>}</span>
+                  <span>{locked ? <><b>{f.editingQuotation?.quotation_number} is accepted and locked{revs.length ? ` · revision ${revs.length + 1}` : ''}.</b> {`${who} confirmed ${inr(f.editingQuotation?.total_amount ?? 0)}${paid > 0 ? ` · ${inr(paid)} received` : ''}.`}</> : <><b>Changing an accepted quote.</b> {`Send ${who} the updated quote when you are done.`}</>}</span>
                   {locked ? <button type="button" className="ui-btn" onClick={unlock}>Change the accepted quote…</button>
                     : <button type="button" className="ui-btn primary" onClick={() => setReviewing(true)}>Done changing…</button>}
                 </div>

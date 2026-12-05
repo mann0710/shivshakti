@@ -67,6 +67,6 @@ describe('cateringTodo', () => {
     const pick = needsYou({ ...base }).find(i => i.key === 'pick-2026-11-01')!;
     expect(pick.title).toBe('1 pre-booking to hand over on 1 Nov');
     expect(pick.line).toBe('Mira ₹700 to collect');
-    expect(needsYou({ ...base, reminders: { pay_due: on(14), quote_reply: on(9), pickup: on(0), sweets_unpaid: on(9) } })[0].line).toBe('INV-0002 · Vashtu on 10 Nov · event in 10 days');
+    expect(needsYou({ ...base, reminders: { pay_due: on(14), quote_reply: on(9), pickup: on(0), sweets_unpaid: on(9) } })[0].line).toBe('INV-0002 · Vashtu · 10 Nov · event in 10 days');
   });
 });

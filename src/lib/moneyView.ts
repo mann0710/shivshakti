@@ -136,7 +136,7 @@ export function debtsOf(d: MoneyData, today: string): Debt[] {
   const inv = d.invoices.filter(i => Number(i.balance_due) > 0 && live(i)).map((i): Debt => {
     const ev = i.booking?.event_date;
     const days = ev && ev <= today ? daysBetween(ev, today) : null;
-    const event = i.booking ? `${i.booking.event_type} on ${niceDay(i.booking.event_date)} · ` : '';
+    const event = i.booking ? `${i.booking.event_type} · ${niceDay(i.booking.event_date)} · ` : '';
     return { key: i.id, kind: 'invoice', id: i.id, name: i.booking?.customer?.name ?? 'Customer', phone: i.booking?.customer?.phone ?? '', amount: Number(i.balance_due),
       days, line: `${i.invoice_number} · ${event}${inr(i.total_amount)} billed, ${inr(i.advance_paid)} paid${days === null ? ' · not due yet' : ` · ${daysText(days)}`}` };
   });

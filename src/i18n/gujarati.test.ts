@@ -1,6 +1,6 @@
 import strings from './strings.en.json';
 import { dictionary, tokens } from './gu';
-import { loadDictionary, tr, withGu } from './engine';
+import { loadDictionary, setOverrides, tr, withGu } from './engine';
 import { amountInWordsGu } from './numberWords';
 import { localizeHtml } from './html';
 import { entriesFor, filterEntries, counts, sourcesFor } from '../lib/translationSources';
@@ -17,7 +17,8 @@ const needed = (key: string) => holes(key.replace(/[A-Za-z]\{\w+\}/g, m => m[0])
 const GRAMMAR_HOLES = new Set(['{0} still {1} no price.', '{0} the same as today and {1} not listed', '{0} still waiting for a decision {1} left out.',
   '{0} without a price {1} empty.', '{0} {1} · catering and sweets in one list', '{0} finished event{1} never invoiced: settle {2} in Invoices.',
   'Nothing paid in full lately. {0} finished event{1} never invoiced: settle {2} in Invoices.',
-  'Nothing paid in full yet. {0} finished event{1} never invoiced: settle {2} in Invoices.', 'Team list for events · {0} {1}', '{0} home {1}']);
+  'Nothing paid in full yet. {0} finished event{1} never invoiced: settle {2} in Invoices.', 'Team list for events · {0} {1}', '{0} home {1}',
+  'Added {0} dish{1}{2}', 'Merge {0} item{1}{2}']);
 
 describe('built-in Gujarati', () => {
   it('has an entry (Gujarati or null) for every string in the app', () => {
@@ -53,6 +54,15 @@ describe('engine', () => {
     expect(tr('gu', '· Paid')).toBe(`· ${tr('gu', 'Paid')}`);
   });
 
+  it('reads joined fragments, lists, "·" parts and labels with amounts', () => {
+    const cases = ['Locks QTN-1 at ₹100, marks the booking Confirmed and records ₹50, then shows the receipt to send.',
+      'Handed over to Ramesh · ₹200 stays due', 'Sales · Diwali only', 'Pick sweet', 'Use one price on lunch and dinner',
+      'Counted ₹5,000 · Short ₹50 · kept ₹1,000', 'Same price whatever they choose: Lunch ₹200 · Dinner ₹250 a plate → total ₹45,000'];
+    // Only names, ids and Latin-kept words may stay English.
+    cases.forEach(s => expect(tr('gu', s).replace(/Ramesh|QTN|UPI/g, '')).not.toMatch(/[A-Za-z]{2,}/));
+    expect(tr('gu', 'Pick sweet')).toBe(`${tr('gu', 'sweet')} પસંદ કરો`);
+  });
+
   it('lets searches find a dish by its Gujarati name', () => {
     expect(withGu('Save')).toContain(tr('gu', 'Save'));
     expect(withGu('Rameshbhai')).toBe('Rameshbhai');
@@ -84,6 +94,14 @@ describe('Gujarati documents', () => {
     expect(out).toContain('<p translate="no">Invoice</p>');
     expect(await localizeHtml(out, 'gu')).toBe(out);
     expect(await localizeHtml(html, 'en')).toBe(html);
+  });
+
+  it('cannot break out of a style element through a CSS label', async () => {
+    setOverrides({ Total: 'x"</style><img src=x onerror=alert(1)>' });
+    const out = await localizeHtml(html, 'gu');
+    setOverrides({});
+    expect(out).not.toContain('<img');
+    expect(out).toContain(String.raw`content: "x\22 \3c /style\3e `);
   });
 });
 

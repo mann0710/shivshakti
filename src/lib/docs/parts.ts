@@ -18,7 +18,7 @@ export function header(ctx: DocContext, kind: string, number: string, meta: stri
     <div class="shop"><b>${esc(shopName)}</b>${s.address ? `<span>${esc(s.address)}</span>` : ''}
       <span class="num">+91 ${esc(SHOP.phone)} · ${esc(SHOP.email)}</span>
       ${licence ? `<span class="num">${licence}</span>` : ''}</div></div>
-  <div class="doc"><span class="kind">${esc(kind)}</span><span class="docno">${esc(number)}</span><span class="meta num">${esc(meta)}</span></div>
+  <div class="doc"><span class="kind">${esc(kind)}</span><span class="docno">${esc(number)}</span><span class="meta num">${meta.split('\n').map(l => `<span>${esc(l)}</span>`).join('<br>')}</span></div>
 </header><div class="rule"></div>`;
 }
 

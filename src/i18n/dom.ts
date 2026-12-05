@@ -11,6 +11,7 @@ const attrWritten = new WeakMap<Element, Record<string, string>>();
 
 const missing = new Set<string>();
 const collect = (() => { try { return localStorage.getItem('ss-i18n-debug') === '1'; } catch { return false; } })();
+// Debug list: text left English, untranslated or only half translated.
 const note = (s: string) => { if (collect && /[A-Za-z]{2,}/.test(s) && !onlyKeptLatin(s)) missing.add(s.trim()); };
 (window as any).__i18nMissing = () => Array.from(missing).sort();
 
@@ -39,7 +40,7 @@ function doText(n: Text) {
     const parts = kids.map(src);
     const joined = parts.join('');
     const t = translate(joined);
-    if (t !== null) { kids.forEach((k, i) => put(k, i ? '' : t)); return; }
+    if (t !== null) { note(t); kids.forEach((k, i) => put(k, i ? '' : t)); return; }
     kids.forEach((k, i) => one(k, parts[i]));
     return;
   }
@@ -48,7 +49,7 @@ function doText(n: Text) {
 
 function one(n: Node, english: string) {
   const t = translate(english);
-  if (t === null) note(english);
+  note(t ?? english);
   put(n, t ?? english);
 }
 
@@ -63,7 +64,7 @@ function doAttrs(el: Element) {
     const english = mine[a] === v && a in srcs ? srcs[a] : v;
     srcs[a] = english;
     const t = translate(english);
-    if (t === null) note(english);
+    note(t ?? english);
     mine[a] = t ?? english;
     attrSource.set(el, srcs); attrWritten.set(el, mine);
     if (v !== mine[a]) el.setAttribute(a, mine[a]);

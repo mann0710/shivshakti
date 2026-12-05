@@ -37,9 +37,10 @@ const save = (blob: Blob, name: string) => {
 // Builds after the logo is embedded, so the PDF service needs no network for it; text in this device's PDF language.
 async function build(make: () => Doc): Promise<Doc> {
   await ensureLogo();
-  if (getDocLang() === 'gu') await ensureGu();
   const doc = make();
-  return { ...doc, html: await localizeHtml(doc.html, getDocLang()) };
+  if (getDocLang() === 'en') return doc;
+  // Gujarati failed to load (offline): the English document still goes out.
+  try { await ensureGu(); return { ...doc, html: await localizeHtml(doc.html, 'gu') }; } catch { return doc; }
 }
 
 const preparing = () => (getDocLang() === 'gu' ? 'Preparing PDF in ગુજરાતી…' : 'Preparing PDF…');
