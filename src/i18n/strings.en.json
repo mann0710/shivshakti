@@ -1132,6 +1132,8 @@
  "Screen language": "components/i18n/LangControls.tsx",
  "Screens on this device": "components/i18n/LangControls.tsx",
  "ગુજરાતી · EN": "components/i18n/LangControls.tsx",
+ "Last used": "components/i18n/PdfLangAsk.tsx",
+ "Which language should the PDF be in?": "components/i18n/PdfLangAsk.tsx",
  "Back to sign in": "components/LoginScreen.tsx",
  "can't see the shop's data. Ask the owner to add this email to the staff list in Supabase.": "components/LoginScreen.tsx",
  "Catering and sweets · sign in": "components/LoginScreen.tsx",

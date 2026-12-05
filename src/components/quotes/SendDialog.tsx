@@ -48,11 +48,11 @@ const SendDialog: React.FC<Props> = ({ quote, options, all: startAll, withPrices
   const footer = phone ? (
     <div className="q-foot-col">
       <button type="button" className="ui-btn primary" disabled={busy} onClick={send}>{busy ? 'Preparing PDF…' : 'Share PDF to WhatsApp'}</button>
-      <button type="button" className="ui-btn" onClick={() => downloadDoc(quotePdf(quote, withPrices, opts))}>Download PDF</button>
+      <button type="button" className="ui-btn" onClick={() => downloadDoc(quotePdf(quote, withPrices, opts), { ask: false })}>Download PDF</button>
     </div>
   ) : (
     <>
-      <button type="button" className="q-link" onClick={() => downloadDoc(quotePdf(quote, withPrices, opts))}>Download PDF</button>
+      <button type="button" className="q-link" onClick={() => downloadDoc(quotePdf(quote, withPrices, opts), { ask: false })}>Download PDF</button>
       <button type="button" className="ui-btn" onClick={copy}>Copy text</button>
       <button type="button" className="ui-btn primary" disabled={busy} onClick={send}>{busy ? 'Preparing PDF…' : 'Open WhatsApp'}</button>
     </>

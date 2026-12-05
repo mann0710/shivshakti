@@ -5,7 +5,8 @@ import { printHtml, openWhatsApp } from '../receipt';
 import { ensureLogo } from './context';
 import type { Doc } from './quotationDoc';
 import { localizeHtml } from '../../i18n/html';
-import { getDocLang } from '../../i18n/lang';
+import { getDocLang, setDocLang } from '../../i18n/lang';
+import { askDocLang } from '../../components/i18n/PdfLangAsk';
 import { ensureGu } from '../../i18n';
 
 export type ShareResult = 'shared' | 'whatsapp' | 'cancelled';
@@ -46,7 +47,13 @@ async function build(make: () => Doc): Promise<Doc> {
 
 const preparing = () => (getDocLang() === 'gu' ? 'Preparing PDF in ગુજરાતી…' : 'Preparing PDF…');
 
-export async function downloadDoc(make: () => Doc): Promise<void> {
+// Asks the language first, unless a "PDF in" switch already sits beside the button ({ ask: false }); the pick becomes the default.
+export async function downloadDoc(make: () => Doc, { ask = true } = {}): Promise<void> {
+  if (ask) {
+    const lang = await askDocLang();
+    if (!lang) return;
+    setDocLang(lang);
+  }
   const id = toast.loading(preparing());
   const doc = await build(make);
   const blob = await pdfBlob(doc);

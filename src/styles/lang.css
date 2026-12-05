@@ -47,3 +47,8 @@ html[lang="gu"] * { letter-spacing: normal; }
   .nm-row { grid-template-columns: minmax(0, 1fr) auto; }
   .nm-row input { grid-column: 1 / -1; grid-row: 2; }
 }
+/* "Download PDF" language question: two big choices, last used first. */
+.pdf-ask-sub { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+.pdf-ask { display: grid; gap: 10px; }
+.pdf-ask .ui-btn { min-height: 52px; font-size: 16px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; }
+.pdf-ask small { font-size: 12px; font-weight: 500; opacity: .85; }

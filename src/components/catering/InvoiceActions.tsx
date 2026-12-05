@@ -54,7 +54,7 @@ export function useInvoiceSend(inv: Invoice, quote: Quotation | undefined, payme
     ['Invoice PDF on WhatsApp', `Saves the PDF and opens ${name}'s chat`, () => shareDoc(make, `Namaste ${name},\nInvoice ${inv.invoice_number}\nTotal: ${inr(inv.total_amount)}\nBalance due: ${due}\n\n${SHOP.name}`, phone)],
     ...(inv.balance_due > 0 ? [['Payment reminder', `Asks for the ${inr(inv.balance_due)} still due`, () => (phone ? sendReminder(phone, name, inv.balance_due, `invoice ${inv.invoice_number}`) : whatsApp(phone, `${inr(inv.balance_due)} is due for invoice ${inv.invoice_number}.`))] as [string, string, () => unknown]] : []),
     ['Invoice as a message', 'Totals and payments as WhatsApp text', () => whatsApp(phone, summaryText(inv, payments))],
-    ['Download PDF', 'To print or email', () => downloadDoc(make)],
+    ['Download PDF', 'To print or email', () => downloadDoc(make, { ask: false })],
   ];
   const ui = open && (
     <Modal title={`Send ${inv.invoice_number}`} onClose={() => setOpen(false)} width={460} busy={busy}>

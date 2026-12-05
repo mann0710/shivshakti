@@ -92,7 +92,7 @@ const PreordersTab: React.FC<Props> = ({ preorders, occasions, gst, onEdit, sear
             Hide money
           </label>
           <DocLangSwitch />
-          <button type="button" className="ui-btn primary" onClick={() => downloadDoc(sheetDoc)}>Download PDF</button>
+          <button type="button" className="ui-btn primary" onClick={() => downloadDoc(sheetDoc, { ask: false })}>Download PDF</button>
           <button type="button" className="ui-btn" onClick={() => printHtml(sheetDoc().html)}>Print sheet</button>
         </>}
       </div>

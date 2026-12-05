@@ -62,7 +62,7 @@ const PrepList: React.FC<{ preorders: SeasonalPreorder[] }> = ({ preorders }) =>
           <PickupDates label="Kitchen prep dates" value={span} onChange={setSpan} />
           {days.length > 0 && <>
             <DocLangSwitch />
-            <button type="button" className="ui-btn primary" onClick={() => downloadDoc(make)}>Download PDF</button>
+            <button type="button" className="ui-btn primary" onClick={() => downloadDoc(make, { ask: false })}>Download PDF</button>
             <button type="button" className="ui-btn" onClick={() => printHtml(make().html)}>Print</button>
           </>}
         </div>

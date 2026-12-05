@@ -27,9 +27,9 @@ const SaleDone: React.FC<Props> = ({ receipt, invoice, change, next, onNext }) =
       {change > 0 && <div className="pos-change" role="status" style={{ justifyContent: 'center', gap: 8 }}>Give back {inr(change)}</div>}
       <div style={{ display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap', marginTop: 6 }}>
         <button type="button" className="ui-btn" onClick={() => printReceipt(receipt)}>{receipt.booking ? 'Print slip' : 'Print receipt'}</button>
-        <button type="button" className="ui-btn" onClick={() => downloadDoc(() => receiptDoc(receipt))}>{receipt.booking ? 'Slip PDF' : 'Receipt PDF'}</button>
+        <button type="button" className="ui-btn" onClick={() => downloadDoc(() => receiptDoc(receipt), { ask: false })}>{receipt.booking ? 'Slip PDF' : 'Receipt PDF'}</button>
         <button type="button" className="ui-btn" onClick={() => printDoc(invoice)}>Print invoice</button>
-        <button type="button" className="ui-btn" onClick={() => downloadDoc(invoice)}>Invoice PDF</button>
+        <button type="button" className="ui-btn" onClick={() => downloadDoc(invoice, { ask: false })}>Invoice PDF</button>
         {receipt.phone && <button type="button" className="ui-btn" onClick={() => shareReceipt(receipt)}>WhatsApp</button>}
       </div>
       <div style={{ display: 'flex', justifyContent: 'center' }}><DocLangSwitch label="Print and PDF in" /></div>
