@@ -2,7 +2,7 @@
 export type Lang = 'en' | 'gu';
 export type Dict = Record<string, string>;
 
-interface Pattern { re: RegExp; keys: string[]; out: string; letters: number; size: number; dot: boolean; last: string; lead: boolean }
+interface Pattern { re: RegExp; keys: string[]; out: string; letters: number; size: number; dot: boolean; last: string; lead: boolean; afterDot: boolean[] }
 
 const LATIN = /[A-Za-z]/;
 // Words that stay in Latin script in Gujarati text too.
@@ -31,6 +31,7 @@ const letterCount = (key: string) => (key.replace(HOLE, '').match(/[A-Za-z]/g) |
 
 function compile(key: string, out: string): Pattern | null {
   const keys: string[] = [];
+  const afterDot: boolean[] = [];
   const parts = key.split(HOLE);
   let src = '';
   // Holes may be empty: plural endings ("event{1}") are "s" or nothing, and Gujarati drops them.
@@ -39,10 +40,11 @@ function compile(key: string, out: string): Pattern | null {
   parts.forEach((p, i) => {
     if (!(i % 2)) { src += escRe(i < parts.length - 1 && between(i + 1) ? p.slice(0, -1) : p); return; }
     keys.push(p);
+    afterDot.push(/·\s*$/.test(parts[i - 1]));
     src += between(i) ? '(?: (.*?))?' : '(.*?)';
   });
   const letters = letterCount(key);
-  return letters >= 3 ? { re: new RegExp(`^${src}$`, 's'), keys, out, letters, size: key.replace(HOLE, '').length, dot: key.includes('·'), last: parts[parts.length - 1] === '' ? keys[keys.length - 1] : '', lead: parts[0] === '' } : null;
+  return letters >= 3 ? { re: new RegExp(`^${src}$`, 's'), keys, out, letters, size: key.replace(HOLE, '').length, dot: key.includes('·'), last: parts[parts.length - 1] === '' ? keys[keys.length - 1] : '', lead: parts[0] === '', afterDot } : null;
 }
 
 function rebuild() {
@@ -98,7 +100,7 @@ function byPatterns(text: string, depth: number, mode: 'all' | 'dot' | 'dotLoose
     let swallowed = false, loose = false;
     p.keys.forEach((k, i) => {
       const v = m[i + 1] ?? '';
-      const t = depth < 3 && v.trim() ? keepSpaces(v, joined(v.trim(), depth + 1) ?? find(v, depth + 1) ?? names(v.trim(), depth + 1)) : null;
+      const t = depth < 3 && v.trim() ? keepSpaces(v, joined(v.trim(), depth + 1) ?? find(v, depth + 1) ?? names(v.trim(), depth + 1) ?? (p.afterDot[i] ? dotPart(v.trim(), depth + 1) : null)) : null;
       // Holes the Gujarati drops (plural endings, has/have) may hold such words.
       if (t === null && p.out.includes(`{${k}}`) && SENTENCE.test(v)) swallowed = true;
       if (p.out.includes(`{${k}}`) && !keep(t ?? v)) loose = true;
@@ -169,14 +171,16 @@ function byDots(text: string, depth: number) {
   let full = true;
   const out = parts.map((s, i) => {
     if (i % 2 || !s.trim()) return s;
-    // A part after "·" may only have a "· collect {0}" key.
-    const t = find(s, depth + 1) ?? (i && !lone && depth < 3 ? find(`· ${s.trim()}`, depth + 1)?.replace(/^\s*·\s*/, '') ?? null : null);
+    const t = find(s, depth + 1) ?? (i && !lone && depth < 3 ? dotPart(s.trim(), depth + 1) : null);
     const left = t ?? s;
     if (LATIN.test(left) && !onlyKeptLatin(left)) full = false;
     return t ?? s;
   });
   return { out: out.join(''), changed: out.some((s, i) => s !== parts[i]), full: full && out.some((s, i) => s !== parts[i]) };
 }
+
+// A part after "·" may only have a "· pick any {0}" key.
+const dotPart = (s: string, depth: number) => find(`· ${s}`, depth)?.replace(/^\s*·\s*/, '') ?? null;
 
 // Glue the longest run of parts that is itself a key ("Drafts to send · soonest event first" · 3).
 function mergeKnown(parts: string[]): string[] {
