@@ -43,6 +43,9 @@ class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { err
 async function boot() {
   if (UI_LANG === 'gu') {
     document.documentElement.lang = 'gu';
+    // Stop the browser's own translator turning the Gujarati back into English (not translate="no": dom.ts skips that).
+    document.documentElement.classList.add('notranslate');
+    document.head.insertAdjacentHTML('beforeend', '<meta name="google" content="notranslate">');
     const font = document.createElement('link');
     font.rel = 'stylesheet';
     font.href = 'https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;500;600;700&display=swap';
