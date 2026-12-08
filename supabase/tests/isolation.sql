@@ -168,6 +168,39 @@ begin
       insert into iso_result values ('kitchen roles: ' || split_part(who, '@', 1) || ' reads', tb, case when n = want then 'PASS' else 'FAIL' end, n || ' rows, want ' || want);
     end loop;
   end if;
+
+  -- 8. Prices (after 20261211_kitchen_prices.sql): a kitchen login changes no money but still edits the rest; the owner can.
+  if to_regprocedure('private.guard_price()') is not null then
+    update public.kitchen_items set price = 100 where id = itm;
+    declare q text; allowed boolean; did boolean; cnt int;
+    begin
+      for who, q, allowed in select * from (values
+          ('both@test.local', 'update public.kitchen_items set price = 1 where id = %1$L', false),
+          ('both@test.local', 'update public.req_lines set price = 1 where item_id = %1$L', false),
+          ('both@test.local', 'update public.req_lines set price = 100 where item_id = %1$L', true),
+          ('both@test.local', 'update public.kitchen_items set name_en = ''Haldi'' where id = %1$L', true),
+          ('both@test.local', 'update public.invoices set total_amount = 1 where booking_id = %2$L', false),
+          ('both@test.local', 'insert into public.invoices (booking_id, invoice_number) values (%2$L, '''')', false),
+          ('both@test.local', 'update public.bookings set estimated_cost = 5 where id = %2$L', false),
+          ('both@test.local', 'update public.bookings set guest_count = 300 where id = %2$L', true),
+          ('b-owner@test.local', 'update public.kitchen_items set price = 120 where id = %1$L', true),
+          ('b-owner@test.local', 'update public.invoices set total_amount = 1 where booking_id = %2$L', true)) v(e, s, ok) loop
+        perform set_config('request.jwt.claims', json_build_object('email', who, 'role', 'authenticated')::text, true);
+        perform set_config('request.headers', json_build_object('x-company-id', b)::text, true);
+        begin
+          execute 'set local role authenticated';
+          execute format(q, itm, bk);
+          get diagnostics cnt = row_count;
+          did := cnt > 0;
+        exception when others then
+          did := false;
+        end;
+        execute 'reset role';
+        insert into iso_result values ('prices: ' || split_part(who, '@', 1) || case when allowed then ' may' else ' may not' end,
+          left(regexp_replace(format(q, '…', '…'), 'public\.', ''), 70), case when did = allowed then 'PASS' else 'FAIL' end, null);
+      end loop;
+    end;
+  end if;
 end $$;
 
 select result, check_name, target, detail from iso_result order by result = 'PASS', check_name, target;

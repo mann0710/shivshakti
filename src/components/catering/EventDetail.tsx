@@ -14,6 +14,7 @@ import { useQuotations } from '../../hooks/useQuotations';
 import { usePaymentHistory } from '../../hooks/useInvoices';
 import { useDocSettings } from '../../hooks/useDocSettings';
 import { Navigate } from '../../hooks/useNavIntent';
+import { useChangesMoney } from '../../hooks/useRole';
 import { siblingsOf } from '../../lib/quoteOptions';
 import { formatDateIST, todayIST } from '../../lib/ist';
 import { invoiceDoc } from '../../lib/docs/invoiceDoc';
@@ -29,6 +30,7 @@ const EventDetail: React.FC<Props> = ({ view: v, actions: a, onClose, onNavigate
   const { data: payments = [] } = usePaymentHistory(v.invoice?.id);
   const pct = useDocSettings().schedule[0]?.pct ?? 0;
   const [editing, setEditing] = useState<Payment | 'new' | null>(null);
+  const canMoney = useChangesMoney(); // kitchen logins see the event and its kitchen, not quotes or payments
 
   const b = v.b;
   const inv = v.invoice;
@@ -54,7 +56,7 @@ const EventDetail: React.FC<Props> = ({ view: v, actions: a, onClose, onNavigate
   };
 
   const remind = remindHref(v);
-  const secondary = remind ? <a className="ui-btn" href={remind} target="_blank" rel="noopener noreferrer">Remind</a>
+  const secondary = !canMoney ? null : remind ? <a className="ui-btn" href={remind} target="_blank" rel="noopener noreferrer">Remind</a>
     : live && v.next?.kind !== 'advance' && v.next?.kind !== 'payment' ? <button type="button" className="ui-btn" onClick={() => setEditing('new')}>Record payment</button>
     : v.stage !== 'cancelled' ? <button type="button" className="ui-btn" onClick={() => a.edit(b)}>Edit details</button> : null;
   const footer = (
@@ -62,7 +64,7 @@ const EventDetail: React.FC<Props> = ({ view: v, actions: a, onClose, onNavigate
       <BookingMenu view={v} actions={a} onPage />
       <span className="grow" />
       {secondary}
-      {v.next && <button type="button" className="ui-btn primary" onClick={() => a.run(v)}>{v.next.label}</button>}
+      {canMoney && v.next && <button type="button" className="ui-btn primary" onClick={() => a.run(v)}>{v.next.label}</button>}
     </div>
   );
 
@@ -70,14 +72,14 @@ const EventDetail: React.FC<Props> = ({ view: v, actions: a, onClose, onNavigate
     <Modal title={`${b.customer?.name ?? 'Event'} · ${b.event_type}`} onClose={onClose} variant="panel" footer={footer}>
       <div className="ev">
         <p className="ev-sub">{sub}</p>
-        {banner && <div className={`ev-banner ${banner.tone}`} role="status">{banner.text}</div>}
+        {canMoney && banner && <div className={`ev-banner ${banner.tone}`} role="status">{banner.text}</div>}
         {!inv && v.stage !== 'cancelled' && <EventStepper rows={stageRows(v, quotes)} />}
-        <EventQuotes quotes={quotes} live={live} onNew={() => a.quote(b)} onAccept={a.accept} canAccept={q => v.stage !== 'cancelled' && q.status !== 'accepted'}
-          onEdit={q => go('quotations', { action: 'open', id: q.id })} onSend={a.send} />
+        {canMoney && <EventQuotes quotes={quotes} live={live} onNew={() => a.quote(b)} onAccept={a.accept} canAccept={q => v.stage !== 'cancelled' && q.status !== 'accepted'}
+          onEdit={q => go('quotations', { action: 'open', id: q.id })} onSend={a.send} />}
         {v.stage !== 'cancelled' && <EventMenu quote={v.quote} onPdf={() => a.menuPdf(v)} />}
-        {inv && <EventInvoice invoice={inv} onOpen={() => go('billing', { action: 'open', id: inv.id })} onSend={sendInvoice} onPay={() => a.pay(v)} />}
-        {!inv && money.length > 0 && <MoneySummary rows={money} />}
-        {lines.length > 0 && <EventPayments lines={lines} />}
+        {canMoney && inv && <EventInvoice invoice={inv} onOpen={() => go('billing', { action: 'open', id: inv.id })} onSend={sendInvoice} onPay={() => a.pay(v)} />}
+        {canMoney && !inv && money.length > 0 && <MoneySummary rows={money} />}
+        {canMoney && lines.length > 0 && <EventPayments lines={lines} />}
         {v.stage !== 'cancelled' && <EventKitchen booking={b} value={inv ? Number(inv.total_amount) - Number(inv.gst_amount || 0) : Number(v.quote?.total_amount ?? v.value) - Number(v.quote?.gst_amount || 0)} onNavigate={go} />}
         <EventFollowUp booking={b} />
       </div>

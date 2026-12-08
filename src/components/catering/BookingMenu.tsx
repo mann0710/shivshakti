@@ -4,6 +4,7 @@ import { Quotation } from '../../hooks/useQuotations';
 import { BookingView } from '../../lib/bookingBoard';
 import { waNumber } from '../../lib/quoteMath';
 import ActionMenu, { MenuGroups } from '../bookings/ActionMenu';
+import { useChangesMoney } from '../../hooks/useRole';
 import { BOOKING_STATUSES, STATUS_HINT, STATUS_TEXT } from './BookingActions';
 
 // Everything the Bookings screen can do to one booking; `run` performs its next step.
@@ -26,7 +27,7 @@ export interface BoardActions {
 interface Props { view: BookingView; actions: BoardActions; size?: number; onPage?: boolean }
 
 // The ⋯ menu's groups: open · make money move · reach the customer · status · delete.
-export const bookingMenuGroups = (v: BookingView, a: BoardActions, onPage = false): MenuGroups => {
+export const bookingMenuGroups = (v: BookingView, a: BoardActions, onPage = false, money = true): MenuGroups => {
   const b = v.b;
   const phone = b.customer?.phone?.trim();
   const live = v.stage !== 'cancelled' && b.status !== 'completed';
@@ -34,7 +35,7 @@ export const bookingMenuGroups = (v: BookingView, a: BoardActions, onPage = fals
     onSelect: () => { if (b.status !== s) a.status(b, s); } }));
   return [
     [...(onPage ? [] : [{ label: 'Open event page', strong: true, onSelect: () => a.open(b) }]), { label: 'Edit details', onSelect: () => a.edit(b) }],
-    [
+    !money ? [] : [
       ...(v.stage !== 'cancelled' ? [{ label: 'Record payment', onSelect: () => a.pay(v) }] : []),
       ...(live ? [{ label: 'Make quotation', onSelect: () => a.quote(b) }] : []),
       ...(v.stage === 'confirmed' || v.stage === 'done' ? [{ label: 'Create invoice', onSelect: () => a.invoice(b) }] : []),
@@ -52,9 +53,10 @@ export const bookingMenuGroups = (v: BookingView, a: BoardActions, onPage = fals
 // "⋯" beside a booking, or "⋯ More" in the event page footer.
 const BookingMenu: React.FC<Props> = ({ view: v, actions: a, size = 44, onPage }) => {
   const who = v.b.customer?.name ?? 'booking';
+  const money = useChangesMoney();
   return onPage
-    ? <ActionMenu label={`Actions for ${who}`} groups={bookingMenuGroups(v, a, true)} trigger="⋯ More" triggerClass="am-text" />
-    : <ActionMenu label={`Actions for ${who}`} groups={bookingMenuGroups(v, a)} trigger="⋯" triggerClass="am-trigger"
+    ? <ActionMenu label={`Actions for ${who}`} groups={bookingMenuGroups(v, a, true, money)} trigger="⋯ More" triggerClass="am-text" />
+    : <ActionMenu label={`Actions for ${who}`} groups={bookingMenuGroups(v, a, false, money)} trigger="⋯" triggerClass="am-trigger"
         triggerLabel={`More actions for ${who}`} triggerStyle={{ width: size, height: size }} />;
 };
 

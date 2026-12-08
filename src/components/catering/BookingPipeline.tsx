@@ -3,6 +3,7 @@ import { BookingView, pipelineColumns, STAGE_STYLE } from '../../lib/bookingBoar
 import { STAGE_LABELS, Stage } from '../../lib/eventStage';
 import { formatDateIST } from '../../lib/ist';
 import BookingMenu, { BoardActions } from './BookingMenu';
+import { useChangesMoney } from '../../hooks/useRole';
 import '../../styles/bookings-dialogs.css';
 
 interface Props { views: BookingView[]; actions: BoardActions; today: string; unbilled: number; onInvoices: () => void }
@@ -15,6 +16,7 @@ const SHOWN = 3;
 // Pipeline view: open work left to right (Inquiry → Paid), three cards a column, then "+ N more".
 const BookingPipeline: React.FC<Props> = ({ views, actions: a, today, unbilled, onInvoices }) => {
   const [open, setOpen] = useState<Stage[]>([]);
+  const money = useChangesMoney();
   const everPaid = views.some(v => v.stage === 'paid');
   return (
     <div style={{ overflowX: 'auto', paddingBottom: 4 }}>
@@ -52,7 +54,7 @@ const BookingPipeline: React.FC<Props> = ({ views, actions: a, today, unbilled, 
                       <span style={{ display: 'block', fontSize: 13, color: '#4A4A45' }}>{v.b.event_type}{v.b.guest_count > 0 ? ` · ${v.b.guest_count} guests` : ''}</span>
                     </button>
                     <span style={{ fontSize: 13.5, fontWeight: 600 }}>{v.valueText}</span>
-                    {v.next && (
+                    {money && v.next && (
                       <button type="button" onClick={() => a.run(v)}
                         style={{ alignSelf: 'flex-start', border: 'none', background: 'none', padding: '4px 0', font: 'inherit', fontSize: 13, fontWeight: 600, color: late ? '#8A4B00' : '#A84F00', cursor: 'pointer', minHeight: 44 }}>
                         {v.next.label} →
