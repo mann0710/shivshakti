@@ -7,3 +7,6 @@ import '@testing-library/jest-dom';
 // Some libraries need TextEncoder, which jsdom doesn't provide.
 import { TextEncoder, TextDecoder } from 'util';
 Object.assign(global, { TextEncoder, TextDecoder });
+
+// New rows get their id in the browser (crypto.randomUUID), which jsdom lacks.
+if (!globalThis.crypto?.randomUUID) Object.assign(global, { crypto: require('crypto').webcrypto });

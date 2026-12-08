@@ -2,7 +2,7 @@ import { Booking, Invoice } from '../types';
 import { DEFAULT_DOC_SETTINGS, DocSettings } from './docs/settings';
 
 type QuoteLite = { id: string; booking_id?: string | null; status: string; quotation_number: string; total_amount: number; total_max?: number | null; created_at: string };
-type BookingLite = Pick<Booking, 'id' | 'status' | 'event_date' | 'event_type' | 'guest_count'> & { customer?: { name?: string } | null };
+type BookingLite = Pick<Booking, 'id' | 'status' | 'event_date' | 'event_type' | 'guest_count'> & { customer?: { name?: string } | null; guests_confirmed_at?: string | null };
 type InvoiceLite = Pick<Invoice, 'id' | 'booking_id' | 'invoice_number' | 'total_amount' | 'balance_due' | 'status'>;
 
 export const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86400000);
@@ -84,6 +84,11 @@ export function needsYou(input: {
     if (q.status === 'sent') items.push({ key: q.id, tone: 'purple', page: 'quotations', action: 'Follow up', title: `${nameOf(b)}, ${nice(b.event_date)}: waiting for a reply`, line: `${q.quotation_number} · ${range} · sent` });
     else if (daysBetween(today, b.event_date) <= 45) items.push({ key: q.id, tone: 'amber', page: 'quotations', action: 'Send quote', title: `${nameOf(b)}'s quote is still a draft`, line: `${q.quotation_number} · ${b.event_type} · ${nice(b.event_date)} · in ${daysBetween(today, b.event_date)} days · ${range}` });
   });
+  // Confirmed events a week out whose final guest count nobody has entered yet.
+  bookings.filter(b => b.status === 'confirmed' && !b.guests_confirmed_at && daysBetween(today, b.event_date) >= 0 && daysBetween(today, b.event_date) <= 7).forEach(b => items.push({
+    key: `guests-${b.id}`, tone: 'amber', page: 'bookings', action: 'Enter count',
+    title: `Confirm final guests · ${nameOf(b)} ${b.event_type.toLowerCase()}`, line: `${nice(b.event_date)} · quoted ${b.guest_count} · ${eventWhen(b, today, 0)}`,
+  }));
   const c = input.credit;
   if (c && c.count && r.sweets_unpaid.on) items.push({ key: 'credit', tone: 'red', page: 'seasonal_billing', action: 'Open Credit',
     title: `Follow up on credit · ${c.count} customer${c.count === 1 ? '' : 's'}`,

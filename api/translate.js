@@ -6,11 +6,12 @@ const ANON_KEY = process.env.SUPABASE_ANON_KEY || process.env.REACT_APP_SUPABASE
 const MAX_TEXTS = 50;
 const MAX_LEN = 300;
 
-async function isStaff(token) {
+// Checks the person is staff of the company the app sent (x-company-id), or of their only company.
+async function isStaff(token, company) {
   if (!token || !SUPABASE_URL || !ANON_KEY) return false;
   const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/is_staff`, {
     method: 'POST',
-    headers: { apikey: ANON_KEY, authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    headers: { apikey: ANON_KEY, authorization: `Bearer ${token}`, 'content-type': 'application/json', ...(company ? { 'x-company-id': String(company).slice(0, 36) } : {}) },
     body: '{}',
   });
   return r.ok && (await r.json()) === true;
@@ -53,7 +54,7 @@ module.exports = async (req, res) => {
   if (req.method !== 'POST') { res.setHeader('allow', 'POST'); return res.status(405).json({ error: 'POST only' }); }
   try {
     const token = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
-    if (!(await isStaff(token))) return res.status(401).json({ error: 'Sign in as staff' });
+    if (!(await isStaff(token, req.headers['x-company-id']))) return res.status(401).json({ error: 'Sign in as staff' });
     const texts = (req.body || {}).texts;
     if (!Array.isArray(texts) || !texts.length || texts.length > MAX_TEXTS || texts.some(t => typeof t !== 'string' || t.length > MAX_LEN)) {
       return res.status(400).json({ error: `Send 1 to ${MAX_TEXTS} texts of up to ${MAX_LEN} letters` });

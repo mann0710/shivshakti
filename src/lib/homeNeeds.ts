@@ -7,7 +7,7 @@ import { formatDateIST } from './ist';
 
 // Home: "Needs you" with two actions per row, the four tiles, next events and sweets this week.
 
-export type NeedKind = 'invoice' | 'preorders' | 'pickup' | 'quote' | 'bill' | 'credit' | 'tidy';
+export type NeedKind = 'invoice' | 'preorders' | 'pickup' | 'quote' | 'bill' | 'credit' | 'tidy' | 'guests';
 export interface HomeNeed extends NeedItem { kind: NeedKind; ref: string; first: string; firstShort: string; second: string; secondShort: string }
 export interface OpenChoice { label: string; options: string[] }
 
@@ -19,7 +19,7 @@ export const openChoicesOf = (q: Pick<Quotation, 'is_multi_day' | 'event_days' |
 
 const isTidy = (i: NeedItem) => i.key.startsWith('tidy');
 const kindOf = (i: NeedItem): NeedKind =>
-  isTidy(i) ? 'tidy' : i.key === 'credit' ? 'credit' : i.key.startsWith('pre-') ? 'preorders' : i.key.startsWith('pick-') ? 'pickup' : i.key.startsWith('bill-') ? 'bill' : i.page === 'billing' ? 'invoice' : 'quote';
+  isTidy(i) ? 'tidy' : i.key === 'credit' ? 'credit' : i.key.startsWith('guests-') ? 'guests' : i.key.startsWith('pre-') ? 'preorders' : i.key.startsWith('pick-') ? 'pickup' : i.key.startsWith('bill-') ? 'bill' : i.page === 'billing' ? 'invoice' : 'quote';
 
 const ACTIONS: Record<Exclude<NeedKind, 'quote'>, [string, string, string, string]> = {
   invoice: ['Record payment', 'Record payment', 'WhatsApp reminder', 'WhatsApp'],
@@ -28,6 +28,7 @@ const ACTIONS: Record<Exclude<NeedKind, 'quote'>, [string, string, string, strin
   bill: ['Record payment', 'Record payment', 'WhatsApp', 'WhatsApp'],
   credit: ['Open Credit', 'Open', 'Remind all', 'Remind'],
   tidy: ['Tidy up', 'Tidy up', 'Later', 'Later'],
+  guests: ['Enter count', 'Enter count', 'Later', 'Later'],
 };
 const RANK: Record<Tone, number> = { red: 0, amber: 1, purple: 2, grey: 3 };
 
@@ -40,7 +41,7 @@ export function homeNeeds(base: NeedItem[], ctx: {
   const short = (t: string) => t.replace(/\bSept\b/g, 'Sep');
   return base.filter(i => !(ctx.hideTidy && isTidy(i))).map(x => ({ ...x, title: short(x.title), line: short(x.line) })).map((i): HomeNeed => {
     const kind = kindOf(i);
-    const ref = kind === 'preorders' ? i.key.slice(4) : kind === 'bill' || kind === 'pickup' ? i.key.slice(5) : i.key;
+    const ref = kind === 'guests' ? i.key.slice(7) : kind === 'preorders' ? i.key.slice(4) : kind === 'bill' || kind === 'pickup' ? i.key.slice(5) : i.key;
     if (kind === 'bill') {
       const b = ctx.bills[Number(ref)];
       const [first, firstShort, second, secondShort] = ACTIONS.bill;

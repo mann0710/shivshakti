@@ -4,15 +4,20 @@ import { StaffLogin } from '../types';
 
 const KEY = ['staff'];
 
+// Each company's team (company_members); the old single staff list before the companies migration.
+let table: Promise<'company_members' | 'staff'> | null = null;
+const teamTable = () => (table ??= Promise.resolve(supabase.from('company_members').select('email').limit(1))
+  .then(({ error }) => (error ? 'staff' : 'company_members')));
+
 // People who sign in, owners first.
 export const useStaffLogins = (enabled = true) =>
   useQuery({
     queryKey: KEY,
     enabled,
     queryFn: async () => {
-      const { data, error } = await supabase.from('staff').select('*').order('created_at', { ascending: true });
+      const { data, error } = await supabase.from(await teamTable()).select('*').order('created_at', { ascending: true });
       if (error) throw error;
-      const rank = { owner: 0, counter: 1, kitchen: 2 };
+      const rank = { owner: 0, manager: 1, counter: 2, kitchen: 3 };
       return (data as StaffLogin[]).sort((a, b) => rank[a.role] - rank[b.role]);
     },
   });
@@ -34,8 +39,8 @@ export const useSaveStaff = () => {
   return useMutation({
     mutationFn: async ({ row, isNew }: { row: Omit<StaffLogin, 'created_at'>; isNew: boolean }) => {
       const { error } = isNew
-        ? await supabase.from('staff').insert({ ...row, email: row.email.toLowerCase() })
-        : await supabase.from('staff').update({ name: row.name, mobile: row.mobile, role: row.role, can_sign_in: row.can_sign_in, invited_at: row.invited_at }).eq('email', row.email);
+        ? await supabase.from(await teamTable()).insert({ ...row, email: row.email.toLowerCase() })
+        : await supabase.from(await teamTable()).update({ name: row.name, mobile: row.mobile, role: row.role, can_sign_in: row.can_sign_in, invited_at: row.invited_at }).eq('email', row.email);
       if (error) throw friendly(error);
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),
@@ -46,7 +51,7 @@ export const useRemoveStaff = () => {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (email: string) => {
-      const { error } = await supabase.from('staff').delete().eq('email', email);
+      const { error } = await supabase.from(await teamTable()).delete().eq('email', email);
       if (error) throw friendly(error);
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),

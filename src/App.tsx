@@ -16,6 +16,14 @@ import SeasonalBilling from './pages/SeasonalBilling';
 import SeasonalOccasions from './pages/SeasonalOccasions';
 import SeasonalDashboard from './pages/SeasonalDashboard';
 import SeasonalCustomers from './pages/SeasonalCustomers';
+import Companies from './pages/Companies';
+import KitchenSheets from './pages/KitchenSheets';
+import KitchenItems from './pages/KitchenItems';
+import Workers from './pages/Workers';
+import Vessels from './pages/Vessels';
+import CompanyPicker from './components/company/CompanyPicker';
+import { SupportBanner } from './components/company/CompanySwitcher';
+import { CompanyContext } from './hooks/companyContext';
 import { Page, Role, canOpen, homeFor, isPage, navPage } from './components/navItems';
 import { RoleContext } from './hooks/useRole';
 import MobileNav from './components/MobileNav';
@@ -59,7 +67,8 @@ function App() {
 
   // Counter and kitchen logins only reach their own screens.
   const role: Role = auth.role;
-  const page: Page = canOpen(role, currentPage) ? currentPage : homeFor(role);
+  const runs = auth.company?.modules ?? 'both';
+  const page: Page = canOpen(role, currentPage, runs) ? currentPage : homeFor(role, runs);
 
   // The address names the page shown; it waits for sign-in so a shared link survives the login screen.
   useEffect(() => {
@@ -71,6 +80,7 @@ function App() {
 
   const renderPage = () => {
     switch (page) {
+      case 'companies':   return <Companies />;
       case 'dashboard':   return <Dashboard onNavigate={navigate} />;
       case 'bookings':    return <Bookings key="bookings" onNavigate={navigate} />;
       case 'customers':   return <Customers onNavigate={navigate} />;
@@ -86,6 +96,10 @@ function App() {
       case 'seasonal_items':      return <SeasonalItems onNavigate={navigate} />;
       case 'seasonal_billing':    return <SeasonalBilling onNavigate={navigate} />;
       case 'seasonal_customers':  return <SeasonalCustomers onNavigate={navigate} />;
+      case 'kitchen_sheets':      return <KitchenSheets onNavigate={navigate} />;
+      case 'kitchen_items':       return <KitchenItems />;
+      case 'kitchen_workers':     return <Workers onNavigate={navigate} />;
+      case 'kitchen_vessels':     return <Vessels onNavigate={navigate} />;
       default:                     return <Dashboard onNavigate={navigate} />;
     }
   };
@@ -94,6 +108,7 @@ function App() {
 
   // Only signed-in staff get past this point.
   if (auth.access === 'checking') return <div style={{ padding: 40, textAlign: 'center', color: '#888880' }}>Loading…</div>;
+  if (auth.access === 'pick_company' && auth.companies) return <CompanyPicker companies={auth.companies} email={auth.email} onSignOut={signOut} />;
   if (auth.access !== 'staff') {
     return (
       <>
@@ -106,7 +121,9 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <RoleContext.Provider value={role}>
+      <CompanyContext.Provider value={{ company: auth.company, companies: auth.companies, isPlatformAdmin: auth.isPlatformAdmin }}>
         <DocContextSync />
+        <SupportBanner />
         <div className={`app-layout${page === 'seasonal_billing' && posFull ? ' pos-full' : ''}`}>
           <Sidebar currentPage={navPage(page)} role={role} onNavigate={navigate} email={auth.email} onSignOut={signOut} />
           <main className="app-main">
@@ -118,6 +135,7 @@ function App() {
           onToggle={setShowMobileMenu} onNavigate={navigate} onSignOut={signOut} />
         {auth.needsPassword && <SetPasswordDialog email={auth.email} onClose={auth.passwordSet} />}
         {toaster}
+      </CompanyContext.Provider>
       </RoleContext.Provider>
     </QueryClientProvider>
   );

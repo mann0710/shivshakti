@@ -8,11 +8,12 @@ const ALLOWED = [/^data:/, /^about:blank/, /^https:\/\/fonts\.googleapis\.com\//
 
 const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-async function isStaff(token) {
+// Checks the person is staff of the company the app sent (x-company-id), or of their only company.
+async function isStaff(token, company) {
   if (!token || !SUPABASE_URL || !ANON_KEY) return false;
   const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/is_staff`, {
     method: 'POST',
-    headers: { apikey: ANON_KEY, authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    headers: { apikey: ANON_KEY, authorization: `Bearer ${token}`, 'content-type': 'application/json', ...(company ? { 'x-company-id': String(company).slice(0, 36) } : {}) },
     body: '{}',
   });
   return r.ok && (await r.json()) === true;
@@ -98,7 +99,7 @@ module.exports = async (req, res) => {
   if (req.method !== 'POST') { res.setHeader('allow', 'GET, POST'); return res.status(405).json({ error: 'POST only' }); }
   try {
     const token = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
-    if (!(await isStaff(token))) return res.status(401).json({ error: 'Sign in as staff' });
+    if (!(await isStaff(token, req.headers['x-company-id']))) return res.status(401).json({ error: 'Sign in as staff' });
     const { html, footer } = req.body || {};
     if (typeof html !== 'string' || !/^<!doctype html>/i.test(html) || html.length > MAX_HTML) return res.status(400).json({ error: 'Bad document' });
     const pdf = await render(html, typeof footer === 'string' ? footer.slice(0, 200) : '');

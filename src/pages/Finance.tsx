@@ -17,6 +17,8 @@ import SpendsTab from '../components/money/SpendsTab';
 import { SpendModal, SpendPaste } from '../components/money/SpendDialogs';
 import CaExportModal from '../components/money/CaExportModal';
 import ReportsTab from '../components/sessional/ReportsTab';
+import LeadsCard from '../components/money/LeadsCard';
+import { leadStats } from '../lib/leads';
 
 type Tab = 'overview' | 'reports' | 'spends';
 const TABS: [Tab, string][] = [['overview', 'Overview'], ['reports', 'Reports'], ['spends', 'Spends']];
@@ -99,6 +101,7 @@ const Finance: React.FC<{ onNavigate?: Navigate }> = ({ onNavigate }) => {
             <ProfitCard spends={spends && spendsIn(spends, range)} received={got.total} onAdd={() => setDlg('spend')} onPaste={() => setDlg('paste')} />
           </div>
           <PaymentsCard list={receipts} />
+          <LeadsCard rows={leadStats(data.bookings, range.from, range.to)} />
         </>
       ))}
 

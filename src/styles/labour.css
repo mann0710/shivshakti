@@ -1,0 +1,19 @@
+/* Workers: event cards, assign dialog rows, wages. Base look is in kitchen.css. */
+.lb-tab { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
+.lb-event { padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.lb-event p { margin: 0; font-size: 14px; }
+.lb-event-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.lb-pad { padding: 12px 14px; border-bottom: 1px solid #F0EFEA; }
+.lb-h2 { font-size: 16px; font-weight: 700; margin: 6px 0 0; }
+.lb-month { display: flex; align-items: center; gap: 8px; }
+.lb-month input { min-height: 40px; border: 1px solid #E0E0DA; border-radius: 10px; padding: 0 10px; font-size: 14px; }
+.lb-assign { display: flex; flex-direction: column; gap: 12px; }
+.lb-assign p { margin: 0; }
+.lb-assign fieldset { border: 1px solid #E5E5E0; border-radius: 11px; padding: 6px 12px 10px; margin: 0; }
+.lb-assign legend { font-size: 13px; font-weight: 600; color: #4A4A45; padding: 0 4px; }
+.lb-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; border-top: 1px solid #F0EFEA; }
+.lb-row:first-of-type { border-top: none; }
+.lb-row .st-check { flex: 1; min-width: 160px; }
+.lb-nums { display: flex; gap: 8px; }
+.lb-nums label { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); }
+.lb-nums input { width: 84px; min-height: 40px; border: 1px solid #E0E0DA; border-radius: 9px; padding: 0 8px; font-size: 14px; }

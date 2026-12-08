@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { supabase } from '../../lib/supabase';
+import { storedCompanyId } from '../../lib/company';
 import { useDataCenter, useUpsertDataCenter } from '../../hooks/useDataCenter';
 
 const storagePath = (url: string) => {
@@ -11,9 +12,10 @@ const storagePath = (url: string) => {
 export const fileNameOf = (url: string) => decodeURIComponent(url.split('/').pop()?.split('?')[0] || '').replace(/^\d+_/, '') || 'certificate';
 export const uploadedOn = (url: string) => { const t = Number(url.match(/\/(?:fssai|logo)\/(\d+)_/)?.[1]); return t ? new Date(t) : null; };
 
-// Puts a file in the "documents" storage bucket under `folder` and returns its link.
+// Puts a file in the "documents" storage bucket under the company's folder, then `folder`, and returns its link.
 export async function uploadDocument(folder: string, file: File): Promise<string> {
-  const path = `${folder}/${Date.now()}_${file.name.replace(/[^\w.-]+/g, '_')}`;
+  const company = storedCompanyId();
+  const path = `${company ? `${company}/` : ''}${folder}/${Date.now()}_${file.name.replace(/[^\w.-]+/g, '_')}`;
   const { error } = await supabase.storage.from('documents').upload(path, file, { upsert: true, contentType: file.type || undefined });
   if (error) throw new Error(/bucket/i.test(error.message) ? 'The "documents" storage bucket is missing in Supabase.' : error.message);
   return supabase.storage.from('documents').getPublicUrl(path).data.publicUrl;

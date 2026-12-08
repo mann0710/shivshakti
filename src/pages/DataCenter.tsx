@@ -11,6 +11,7 @@ import RemindersGroup from '../components/settings/RemindersGroup';
 import CreditGroup from '../components/settings/CreditGroup';
 import { inr } from '../lib/money';
 import TeamGroup from '../components/settings/TeamGroup';
+import CompanyGroup from '../components/settings/CompanyGroup';
 import DataGroup, { useDbUpdates } from '../components/settings/DataGroup';
 import DeviceGroup from '../components/settings/DeviceGroup';
 import LanguageGroup from '../components/settings/LanguageGroup';
@@ -57,6 +58,7 @@ const DataCenter: React.FC = () => {
 
   const panel = (id?: GroupId) => {
     switch (id) {
+      case 'company': return <CompanyGroup />;
       case 'business': return <BusinessGroup api={api} />;
       case 'money': return <MoneyGroup api={api} />;
       case 'documents': return <DocSettingsCard api={api} />;

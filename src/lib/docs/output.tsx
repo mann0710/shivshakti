@@ -1,6 +1,7 @@
 import React from 'react';
 import toast from 'react-hot-toast';
 import { supabase } from '../supabase';
+import { companyHeader } from '../company';
 import { printHtml, openWhatsApp } from '../receipt';
 import { ensureLogo } from './context';
 import type { Doc } from './quotationDoc';
@@ -17,7 +18,7 @@ export async function pdfBlob(doc: Doc): Promise<Blob | null> {
     const { data } = await supabase.auth.getSession();
     const res = await fetch('/api/pdf', {
       method: 'POST',
-      headers: { 'content-type': 'application/json', authorization: `Bearer ${data.session?.access_token ?? ''}` },
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${data.session?.access_token ?? ''}`, ...companyHeader() },
       body: JSON.stringify({ html: doc.html, footer: doc.footer }),
     });
     if (!res.ok || !res.headers.get('content-type')?.includes('application/pdf')) return null;

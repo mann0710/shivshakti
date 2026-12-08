@@ -1,0 +1,29 @@
+/* Kitchen screens: requirement sheets, items, suppliers, workers, vessels. Shared base; each area adds its own file. */
+.ki-card { background: #fff; border: 1px solid #E5E5E0; border-radius: 12px; }
+.ki-list { width: 100%; border-collapse: collapse; font-size: 14px; }
+.ki-list th { text-align: left; font-size: 12px; font-weight: 600; color: var(--muted); padding: 10px 12px; border-bottom: 1px solid #E5E5E0; background: #FAFAF7; }
+.ki-list td { padding: 10px 12px; border-bottom: 1px solid #F0EFEA; vertical-align: middle; }
+.ki-list tr:last-child td { border-bottom: none; }
+.ki-list .r { text-align: right; }
+.ki-list .num, .ki-num { font-variant-numeric: tabular-nums; }
+.ki-muted { color: var(--muted); font-size: 13px; }
+.ki-chip { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 20px; background: #F2F1EC; color: #4A4A45; white-space: nowrap; }
+.ki-chip.amber { background: #FFF1E3; color: #8A4B00; }
+.ki-chip.green { background: #EAF3DE; color: #3B6D11; }
+.ki-chip.red { background: #FEECEC; color: #A32D2D; }
+.ki-chip.blue { background: #E3F2FD; color: #1565C0; }
+.ki-empty { text-align: center; padding: 40px 16px; color: var(--muted); }
+.ki-empty b { display: block; color: var(--ink); font-size: 16px; margin-bottom: 6px; }
+.ki-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.ki-bar input[type="search"] { flex: 1; min-width: 180px; min-height: 40px; border: 1px solid #E0E0DA; border-radius: 10px; padding: 0 12px; font-size: 14px; }
+.ki-note { background: #FFF8EE; border: 1px solid #F3D9B5; border-radius: 10px; padding: 10px 14px; font-size: 13.5px; color: #6B4A12; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.ki-note.bad { background: #FEF3F2; border-color: #F2C9C4; color: #8A2A20; }
+.ki-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.ki-tile { background: #fff; border: 1px solid #E5E5E0; border-radius: 12px; padding: 12px 14px; }
+.ki-tile span { font-size: 12px; color: var(--muted); }
+.ki-tile b { display: block; font-size: 20px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.ki-link { border: none; background: none; padding: 0; color: var(--primary); font: inherit; font-weight: 600; cursor: pointer; text-align: left; }
+@media (max-width: 768px) {
+  .ki-list th:nth-child(n+4), .ki-list td:nth-child(n+4) { display: none; }
+  .ki-list td.keep, .ki-list th.keep { display: table-cell; }
+}

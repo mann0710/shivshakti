@@ -5,10 +5,11 @@ export interface Route { page: Page | null; id?: string }
 
 // Address names for each page.
 const SLUG: Record<Page, string> = {
-  dashboard: 'home', customers: 'customers', bookings: 'bookings', calendar: 'calendar', quotations: 'quotations',
+  companies: 'companies', dashboard: 'home', customers: 'customers', bookings: 'bookings', calendar: 'calendar', quotations: 'quotations',
   billing: 'invoices', finance: 'money', menubuilder: 'menu-builder', menus: 'packages', datacenter: 'settings',
   seasonal_dashboard: 'sweets', seasonal_billing: 'pos', seasonal_items: 'sweet-items',
   seasonal_occasions: 'occasions', seasonal_customers: 'sweets-customers',
+  kitchen_sheets: 'requirement-sheets', kitchen_items: 'kitchen-items', kitchen_workers: 'workers', kitchen_vessels: 'vessels',
 };
 const BY_SLUG = new Map(Object.entries(SLUG).map(([page, slug]) => [slug, page as Page]));
 

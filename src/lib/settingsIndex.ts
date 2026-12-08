@@ -1,8 +1,9 @@
 // The Settings groups, every row they show (for search) and the status line under each group.
 
-export type GroupId = 'business' | 'money' | 'documents' | 'catering' | 'sweets' | 'credit' | 'reminders' | 'team' | 'data' | 'device' | 'language';
+export type GroupId = 'company' | 'business' | 'money' | 'documents' | 'catering' | 'sweets' | 'credit' | 'reminders' | 'team' | 'data' | 'device' | 'language';
 
 export const GROUPS: { id: GroupId; title: string; sub: string }[] = [
+  { id: 'company', title: 'How you work', sub: 'What this company runs and how; shows or hides screens.' },
   { id: 'business', title: 'Business', sub: 'Printed on every quotation, invoice and sweets bill.' },
   { id: 'money', title: 'Money & tax', sub: 'What goes on bills and how people pay.' },
   { id: 'documents', title: 'Documents', sub: 'How quotations, invoices and bills look.' },
@@ -19,6 +20,9 @@ export const GROUPS: { id: GroupId; title: string; sub: string }[] = [
 const R = (group: GroupId, label: string, words = '') => ({ group, label, words });
 
 export const SETTING_ROWS = [
+  R('company', 'Company name', 'company name city'), R('company', 'What you run', 'catering sweets both modules'),
+  R('company', 'Who buys the groceries', 'groceries customer buys'), R('company', 'Cooks, helpers and waiters', 'labour workers staff'),
+  R('company', 'Vessels, tent and crockery', 'vessels rent own'), R('company', 'Requirement sheet', 'chef sheet suggestions left over pack sizes old sheets'),
   R('business', 'Name on catering documents', 'shop business'), R('business', 'Name on sweets bills', 'shop business'),
   R('business', 'Shop address', 'address'), R('business', 'Contact person', 'phone name'),
   R('business', 'GST number', 'gstin tax'), R('business', 'FSSAI licence number', 'food licence fssai'),
@@ -83,6 +87,7 @@ export interface StatusInput {
   credit?: string;
   backupStale: boolean;
   textSize?: number;
+  company?: string;
 }
 export interface GroupNote { note: string; warn: boolean }
 
@@ -94,6 +99,7 @@ export function groupNotes(i: StatusInput): Record<GroupId, GroupNote> {
   const missing = [i.gstRate > 0 && !i.gstNumber.trim() ? 'GST number' : '', !i.address.trim() ? 'shop address' : '', !i.fssai ? 'FSSAI certificate' : ''].filter(Boolean);
   const money = [isOldSlab(i.gstRate) ? `GST ${i.gstRate}% is an old slab` : gstLabel(i.gstRate), i.upiId.trim() ? '' : 'no UPI ID yet'].filter(Boolean);
   return {
+    company: { note: i.company ?? 'What you run and how you work', warn: false },
     business: missing.length ? { note: `${cap(missing[0])} missing${missing.length > 1 ? ` · ${missing.length - 1} more` : ''}`, warn: true } : { note: 'Address, GST number, FSSAI', warn: false },
     money: { note: money.join(' · '), warn: isOldSlab(i.gstRate) || !i.upiId.trim() },
     documents: i.docsReady ? { note: 'Colour, terms, what prints', warn: false } : { note: 'Needs a database update to save', warn: true },

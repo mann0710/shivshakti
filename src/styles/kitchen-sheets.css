@@ -1,0 +1,33 @@
+/* Requirement sheet screens (ks-). */
+.ks-gu { display: block; font-weight: 600; color: var(--ink); }
+.ks-en { display: block; font-size: 12.5px; color: var(--muted); }
+.ks-event { padding: 14px 16px; display: grid; grid-template-columns: minmax(200px, 1fr) minmax(260px, 2fr) minmax(180px, 1fr); gap: 16px; align-items: start; }
+.ks-event > div > b { display: block; font-size: 16px; margin: 2px 0; }
+.ks-old { display: grid; gap: 8px; }
+.ks-meals { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ks-meal { display: flex; align-items: center; gap: 6px; border: 1px solid #E5E5E0; border-radius: 10px; padding: 4px 8px; }
+.ks-meal input { width: 84px; min-height: 36px; border: 1px solid #E0E0DA; border-radius: 8px; padding: 0 8px; font-size: 14px; }
+.ks-meal input[type="number"] { width: 72px; }
+.ks-body { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 14px; align-items: start; }
+.ks-sections { display: flex; flex-direction: column; gap: 2px; position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
+.ks-sections button { text-align: left; border: none; background: none; padding: 8px 10px; border-radius: 8px; cursor: pointer; font-size: 13.5px; color: var(--ink); min-height: 40px; }
+.ks-sections button[aria-pressed="true"] { background: #FFF1E3; font-weight: 600; }
+.ks-sections .ks-gu { font-weight: 600; font-size: 13px; }
+.ks-tools { padding: 10px 12px; border-bottom: 1px solid #F0EFEA; }
+.ks-check { display: flex; align-items: center; gap: 6px; font-size: 13.5px; }
+.ks-table tr.on td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+.ks-qty { display: flex; gap: 6px; align-items: center; }
+.ks-qty input { width: 92px; min-height: 40px; border: 1px solid #E0E0DA; border-radius: 8px; padding: 0 8px; font-size: 15px; font-variant-numeric: tabular-nums; }
+.ks-qty input.bad { border: 2px solid #C0392B; }
+.ks-qty select { min-height: 40px; border: 1px solid #E0E0DA; border-radius: 8px; padding: 0 6px; background: #fff; font-size: 14px; }
+.ks-hint { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 12.5px; }
+.ks-why { width: 26px; height: 26px; border-radius: 50%; border: 1px solid #D9D8D2; background: #fff; cursor: pointer; font-size: 12px; color: var(--muted); }
+.ks-warn { margin-top: 6px; font-size: 12.5px; color: #8A2A20; display: flex; flex-wrap: wrap; gap: 8px; max-width: 360px; }
+.ks-who .st-pick { min-height: 36px; padding: 4px 10px; font-size: 12.5px; }
+.ks-goods input { min-height: 40px; }
+@media (max-width: 900px) {
+  .ks-event { grid-template-columns: 1fr; }
+  .ks-body { grid-template-columns: 1fr; }
+  .ks-sections { flex-direction: row; position: static; overflow-x: auto; max-height: none; }
+  .ks-sections button { white-space: nowrap; }
+}

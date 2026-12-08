@@ -18,6 +18,8 @@ import { siblingsOf } from '../../lib/quoteOptions';
 import { formatDateIST, todayIST } from '../../lib/ist';
 import { invoiceDoc } from '../../lib/docs/invoiceDoc';
 import { shareDoc } from '../../lib/docs/output';
+import EventKitchen from '../bookings/EventKitchen';
+import EventFollowUp from '../bookings/EventFollowUp';
 
 interface Props { view: BookingView; actions: BoardActions; onClose: () => void; onNavigate: Navigate }
 
@@ -76,6 +78,8 @@ const EventDetail: React.FC<Props> = ({ view: v, actions: a, onClose, onNavigate
         {inv && <EventInvoice invoice={inv} onOpen={() => go('billing', { action: 'open', id: inv.id })} onSend={sendInvoice} onPay={() => a.pay(v)} />}
         {!inv && money.length > 0 && <MoneySummary rows={money} />}
         {lines.length > 0 && <EventPayments lines={lines} />}
+        {v.stage !== 'cancelled' && <EventKitchen booking={b} value={inv ? Number(inv.total_amount) - Number(inv.gst_amount || 0) : Number(v.quote?.total_amount ?? v.value) - Number(v.quote?.gst_amount || 0)} onNavigate={go} />}
+        <EventFollowUp booking={b} />
       </div>
       {editing && <PaymentDialog booking={b} invoice={inv} quote={v.quote} payment={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} />}
     </Modal>

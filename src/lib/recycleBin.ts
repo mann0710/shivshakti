@@ -18,6 +18,7 @@ export const KIND_NAME: Record<string, string> = {
   customers: 'Customer', seasonal_customers: 'Sweets customer', bookings: 'Booking', quotations: 'Quotation', menus: 'Package',
   menu_categories: 'Menu category', menu_subcategories: 'Menu subcategory', menu_items: 'Dish', seasonal_items: 'Sweet',
   seasonal_preorders: 'Pre-booking', seasonal_orders: 'Sweets bill', import: 'Bulk change',
+  kitchen_items: 'Kitchen item', suppliers: 'Supplier', workers: 'Worker', equipment: 'Vessel or tent item', req_sheets: 'Requirement sheet',
 };
 
 // [link column, parent table, needed]: a needed parent must exist; an optional one is cleared when it is gone.

@@ -1,0 +1,16 @@
+/* Vessels & tent: event picker and the per-event sheet. Base look is in kitchen.css. */
+.eq-tab { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
+.eq-events { display: flex; flex-direction: column; overflow: hidden; }
+.eq-ev { display: flex; flex-direction: column; gap: 2px; text-align: left; font: inherit; padding: 10px 14px; min-height: 44px; border: none; border-top: 1px solid #F0EFEA; background: #fff; cursor: pointer; }
+.eq-ev:first-child { border-top: none; }
+.eq-ev[aria-pressed="true"] { background: #FFF8EE; box-shadow: inset 3px 0 0 var(--accent); }
+.eq-sheet { display: flex; flex-direction: column; gap: 10px; padding: 14px 0 12px; }
+.eq-head, .eq-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 0 16px; }
+.eq-sheet .ki-note { margin: 0 16px; }
+.eq-scroll { overflow-x: auto; }
+.eq-num { width: 76px; min-height: 40px; border: 1px solid #E0E0DA; border-radius: 9px; padding: 0 8px; font-size: 14px; text-align: right; font-variant-numeric: tabular-nums; }
+.eq-num:disabled { background: #FAFAF7; color: var(--muted); }
+.eq-status { display: flex; gap: 4px; flex-wrap: wrap; }
+@media (max-width: 768px) {
+  .eq-num { width: 60px; }
+}

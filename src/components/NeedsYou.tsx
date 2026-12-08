@@ -108,6 +108,8 @@ const NeedsYou: React.FC<Props> = ({ items, data, quotes, today, onNavigate, onL
       else if (first === pick) onNavigate('quotations', { action: 'open', id: q.id });
       else if (pick || i.action === 'Follow up') quoteMessage(q);
       else flow.share(q, pdf.prices, siblingsOf(q, quotes));
+    } else if (i.kind === 'guests' && first) {
+      onNavigate('bookings', { action: 'open', id: i.ref });
     } else if (first) onNavigate(i.page);
     else onLater();
   };

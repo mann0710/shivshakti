@@ -68,8 +68,8 @@ export const TeamLoginDialog: React.FC<{ login?: StaffLogin; me: string; onClose
         <div className="st-field full" role="group" aria-label="Can do">
           <span>Can do</span>
           <span className="st-picks">
-            {ROLES.map(r => (
-              <button key={r.id} type="button" className="st-pick" aria-pressed={f.role === r.id} disabled={isMe} onClick={() => set({ role: r.id })}>{r.label}</button>
+            {ROLES.filter(r => r.id !== 'support').map(r => (
+              <button key={r.id} type="button" className="st-pick" aria-pressed={f.role === r.id} disabled={isMe} onClick={() => set({ role: r.id as StaffRole })}>{r.label}</button>
             ))}
           </span>
           <small>{ROLES.find(r => r.id === f.role)?.note}{isMe ? ' · You can’t change your own role' : ''}</small>

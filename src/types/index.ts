@@ -45,6 +45,12 @@ export interface Booking {
   advance_received?: number;
   advance_mode?: string | null;
   advance_date?: string | null;
+  // Follow-up fields from 20261210_kitchen.sql.
+  lead_source?: string;
+  lost_reason?: string;
+  feedback_score?: number | null;
+  feedback_note?: string;
+  guests_confirmed_at?: string | null;
   created_at: string;
 }
 
@@ -106,7 +112,7 @@ export interface DataCenter {
 }
 
 // A login on the staff list and what it may do.
-export type StaffRole = 'owner' | 'counter' | 'kitchen';
+export type StaffRole = 'owner' | 'manager' | 'counter' | 'kitchen';
 export interface StaffLogin {
   email: string;
   name?: string | null;

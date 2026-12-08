@@ -1,0 +1,25 @@
+/* Kitchen › Items & suppliers. Builds on kitchen.css. */
+.kx-split { display: flex; gap: 12px; align-items: flex-start; }
+.kx-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.kx-nav { flex: 0 0 280px; padding: 8px; position: sticky; top: 12px; }
+.kx-nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; }
+.kx-nav li { border-radius: 8px; }
+.kx-nav li.on { background: #FFF1E3; }
+.kx-nav-name { display: flex; justify-content: space-between; gap: 8px; width: 100%; border: none; background: none; padding: 8px 10px; min-height: 40px; font: inherit; font-size: 13.5px; color: var(--ink); text-align: left; cursor: pointer; }
+.kx-nav li.on .kx-nav-name { font-weight: 600; }
+.kx-nav-tools { display: flex; gap: 4px; padding: 0 8px 8px; }
+.kx-nav-tools button { min-width: 40px; min-height: 36px; border: 1px solid #E0E0DA; border-radius: 8px; background: #fff; cursor: pointer; font-size: 14px; }
+.kx-nav-tools button:disabled { opacity: 0.4; cursor: default; }
+.kx-nav-add { padding: 10px; min-height: 40px; }
+.kx-group h2 { font-size: 15px; font-weight: 600; margin: 0; padding: 12px 12px 8px; }
+.kx-off td { color: var(--muted); }
+.kx-pad { padding: 0 12px 12px; margin: 0; }
+.kx-empty-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+.kx-end { justify-content: flex-end; }
+.kx-on td { background: #FFF8EE; }
+.kx-ledger-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; padding: 12px; }
+.kx-ledger-head h2 { font-size: 17px; font-weight: 700; margin: 0 0 2px; }
+@media (max-width: 768px) {
+  .kx-split { flex-direction: column; align-items: stretch; }
+  .kx-nav { flex: none; position: static; max-height: 260px; overflow-y: auto; }
+}
