@@ -5,7 +5,7 @@ do $$
 declare t text; r record;
 begin
   foreach t in array array['quotations', 'invoices', 'payments', 'credit_accounts', 'credit_entries', 'menus', 'menu_items',
-                           'seasonal_items', 'seasonal_orders', 'seasonal_day_closes', 'spends'] loop
+                           'seasonal_items', 'seasonal_orders', 'seasonal_preorders', 'seasonal_day_closes', 'spends'] loop
     execute format('drop policy if exists no_kitchen_insert on public.%I', t);
     execute format('drop policy if exists no_kitchen_update on public.%I', t);
     execute format('drop policy if exists no_kitchen_delete on public.%I', t);

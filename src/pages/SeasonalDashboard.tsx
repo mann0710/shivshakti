@@ -4,6 +4,7 @@ import { useSeasonalPreorders } from '../hooks/useSeasonalPreorders';
 import { useSeasonalOccasions } from '../hooks/useSeasonalOccasions';
 import { useSeasonalItems } from '../hooks/useSeasonalItems';
 import { Navigate } from '../hooks/useNavIntent';
+import { useChangesMoney } from '../hooks/useRole';
 import { summarize, shopDay, dayStart } from '../lib/dayClose';
 import { occasionOn, seasonBanner } from '../lib/occasions';
 import { addDays, bookedOf, dueList, makePlan, seasonSoFar, unpaidOf } from '../lib/sweetsToday';
@@ -40,6 +41,7 @@ const Tile: React.FC<{ label: string; value: string; note: string; tone?: 'bad' 
 const SeasonalDashboard: React.FC<Props> = ({ onNavigate }) => {
   const now = useMemo(() => new Date(), []);
   const today = todayIST();
+  const canMoney = useChangesMoney(); // kitchen logins get the make list, not collecting or new pre-bookings
   const { data: orders = [] } = useSeasonalOrders(now.getFullYear());
   const { data: preorders = [] } = useSeasonalPreorders(now.getFullYear());
   const { data: occasions = [] } = useSeasonalOccasions();
@@ -72,7 +74,7 @@ const SeasonalDashboard: React.FC<Props> = ({ onNavigate }) => {
           <span className="sw-sub sw-phone">{clock(now, false)} · {banner.short} · <button type="button" className="sw-link" onClick={() => setChanging(true)}>Change</button></span>
         </div>
         <div className="sw-actions sw-desk">
-          <button type="button" className="ui-btn" onClick={newPreorder}>+ Pre-booking</button>
+          {canMoney && <button type="button" className="ui-btn" onClick={newPreorder}>+ Pre-booking</button>}
           <button type="button" className="ui-btn primary" onClick={openPos}>Open the counter (POS)</button>
         </div>
       </div>
@@ -92,14 +94,14 @@ const SeasonalDashboard: React.FC<Props> = ({ onNavigate }) => {
       </div>
 
       <div className="sw-two">
-        <DueList list={due} today={today} onAll={() => onNavigate('seasonal_billing', posLink.preorders())} />
+        {canMoney && <DueList list={due} today={today} onAll={() => onNavigate('seasonal_billing', posLink.preorders())} />}
         <MakeList plan={plan} />
       </div>
 
       <SeasonSoFar season={season} data={soFar} onOccasions={() => onNavigate('seasonal_occasions')} onReports={id => onNavigate('seasonal_billing', posLink.report(id))} />
 
       <div className="sw-cta">
-        <button type="button" className="ui-btn" onClick={newPreorder}>+ Pre-booking</button>
+        {canMoney && <button type="button" className="ui-btn" onClick={newPreorder}>+ Pre-booking</button>}
         <button type="button" className="ui-btn primary" onClick={openPos}>Open the counter</button>
       </div>
       {changing && <ChangeSeasonModal occasions={occasions} sweets={o => items.filter(i => i.occasion_id === o.id).length} onClose={() => setChanging(false)} />}
